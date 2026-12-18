@@ -1,0 +1,58 @@
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { WebSocketServer } = require('ws');
+const { Room, loadMaps, cleanName, okItem } = require('./room');
+
+loadMaps(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'maps.json'), 'utf8')));
+
+const PORT = process.env.PORT || 8080;
+const ORIGINS = (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean); // e.g. https://yourname.github.io
+const MAX_ROOMS = +process.env.MAX_ROOMS || 200;
+const rooms = new Map();
+
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/plain' });
+  res.end(`Mystery Manor server OK. rooms=${rooms.size}\n`);   // Render health check + keep-alive pings
+});
+const wss = new WebSocketServer({ server, maxPayload: 2048 });
+
+const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+function newCode() { for (;;) { let c = ''; for (let i = 0; i < 4; i++) c += LETTERS[Math.floor(Math.random() * LETTERS.length)]; if (!rooms.has(c)) return c; } }
+
+wss.on('connection', (ws, req) => {
+  if (ORIGINS.length && !ORIGINS.includes(req.headers.origin)) { ws.close(1008, 'origin'); return; }
+  let client = null, room = null, tokens = 60, alive = true;
+  const send = o => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); };
+  const refill = setInterval(() => { tokens = Math.min(60, tokens + 30); }, 1000);   // ~30 msgs/sec, burst 60
+  ws.on('pong', () => { alive = true; });
+
+  ws.on('message', buf => {
+    if (--tokens < 0) return;
+    let m; try { m = JSON.parse(buf.toString()); } catch (e) { return; }
+    if (!m || typeof m.t !== 'string') return;
+    if (m.t === 'join') {
+      if (client) return;
+      let r;
+      if (m.room) {
+        r = rooms.get(String(m.room).toUpperCase().slice(0, 4));
+        if (!r) return send({ t: 'err', msg: 'Room not found. Check the code.' });
+      } else {
+        if (rooms.size >= MAX_ROOMS) return send({ t: 'err', msg: 'Server is full. Try again later.' });
+        const code = newCode(); r = new Room(code, c => rooms.delete(c)); rooms.set(code, r);
+      }
+      client = { id: -1, name: cleanName(m.name), kd: okItem(m.kd, 'k') ? m.kd : 'k0', gd: okItem(m.gd, 'g') ? m.gd : 'g0', send };
+      const err = r.join(client);
+      if (err) { client = null; if (!m.room) { r.destroy(); rooms.delete(r.code); } return send({ t: 'err', msg: err }); }
+      room = r; return;
+    }
+    if (client && room) room.onMsg(client, m);
+  });
+  ws.on('close', () => { clearInterval(refill); if (client && room) room.leave(client); });
+  ws.on('error', () => {});
+  const ping = setInterval(() => { if (!alive) return ws.terminate(); alive = false; try { ws.ping(); } catch (e) {} }, 20000);
+  ws.on('close', () => clearInterval(ping));
+});
+
+server.listen(PORT, () => console.log('Mystery Manor server listening on', PORT));
