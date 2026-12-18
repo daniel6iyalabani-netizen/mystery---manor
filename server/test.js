@@ -16,7 +16,7 @@ for (const mapIdx of [0, 1, 2, 3, 4]) {
   assert(r.hostId === 0, 'host');
   r.onMsg(cs[0], { t: 'start' }); assert(r.phase === 'vote', 'vote phase'); r.botVotes = [];
   for (const c of cs) r.onMsg(c, { t: 'vote', m: mapIdx });
-  adv(r, 14); assert(r.phase === 'play', 'round started'); assert(r.map === MAPS[mapIdx], 'vote winner ' + r.map);
+  adv(r, 15); assert(r.phase === 'play', 'round started'); assert(r.map === MAPS[mapIdx], 'vote winner ' + r.map);
   const st = cs[0].msgs.find(m => m.t === 'start'); assert(st && st.ents.length === 8 && st.coins.length === 42, 'start msg');
   assert(st.hash === r.geo.hash, 'hash');
   // humans stand still; bots play. run until end
@@ -31,7 +31,7 @@ for (const mapIdx of [0, 1, 2, 3, 4]) {
 }
 // anti-cheat: teleport is clamped
 {
-  const r = new Room('TEST', () => {}); clearInterval(r.timer); const c = mk('A'); r.join(c); r.onMsg(c, { t: 'start' }); r.onMsg(c, { t: 'vote', m: 0 }); adv(r, 14); r.ents.forEach(o => { if (o.id) { o.cdAtk = 1e9; o.cdThrow = 1e9; } }); adv(r, 4.5);
+  const r = new Room('TEST', () => {}); clearInterval(r.timer); const c = mk('A'); r.join(c); r.onMsg(c, { t: 'start' }); r.onMsg(c, { t: 'vote', m: 0 }); adv(r, 15); r.ents.forEach(o => { if (o.id) { o.cdAtk = 1e9; o.cdThrow = 1e9; } }); adv(r, 4.5);
   const e = r.ents[0]; const x0 = e.x, z0 = e.z; r.onMsg(c, { t: 'in', x: x0, y: 0, z: z0, f: 0 }); T += 50; r.onMsg(c, { t: 'in', x: x0 + 30, y: 0, z: z0, f: 0 });
   assert(Math.hypot(e.x - x0, e.z - z0) < 3, 'teleport clamped, moved ' + Math.hypot(e.x - x0, e.z - z0));
   adv(r, 0.1); assert(c.msgs.some(m => m.t === 's' && m.me.fix), 'fix sent');

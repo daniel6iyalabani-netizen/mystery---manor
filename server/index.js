@@ -35,7 +35,10 @@ wss.on('connection', (ws, req) => {
     if (m.t === 'join') {
       if (client) return;
       let r;
-      if (m.room) {
+      if (m.room === 'PUBLIC') {
+        r = [...rooms.values()].find(x => x.isPublic && x.phase === 'lobby' && x.clients.size < 8);
+        if (!r) { if (rooms.size >= MAX_ROOMS) return send({ t: 'err', msg: 'Server is full. Try again later.' }); const code = newCode(); r = new Room(code, c => rooms.delete(c), true); rooms.set(code, r); }
+      } else if (m.room) {
         r = rooms.get(String(m.room).toUpperCase().slice(0, 4));
         if (!r) return send({ t: 'err', msg: 'Room not found. Check the code.' });
       } else {
@@ -44,7 +47,7 @@ wss.on('connection', (ws, req) => {
       }
       client = { id: -1, name: cleanName(m.name), kd: okItem(m.kd, 'k') ? m.kd : 'k0', gd: okItem(m.gd, 'g') ? m.gd : 'g0', send };
       const err = r.join(client);
-      if (err) { client = null; if (!m.room) { r.destroy(); rooms.delete(r.code); } return send({ t: 'err', msg: err }); }
+      if (err) { client = null; if (!m.room && !r.clients.size) { r.destroy(); rooms.delete(r.code); } return send({ t: 'err', msg: err }); }
       room = r; return;
     }
     if (client && room) room.onMsg(client, m);

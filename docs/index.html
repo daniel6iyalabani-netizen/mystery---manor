@@ -116,7 +116,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="overlay" id="online"><h1>PLAY ONLINE</h1><p>Create a room and share the 4-letter code, or join a friend's room. Empty seats are filled by bots.</p>
   <div class="field"><label>YOUR NAME</label><input id="oname" maxlength="12" placeholder="Player"></div>
   <div class="field"><label>ROOM CODE (to join)</label><input id="ocode" maxlength="4" placeholder="ABCD" style="text-transform:uppercase"></div>
-  <div><button id="ocreate">CREATE ROOM</button><button class="sec" id="ojoin">JOIN</button></div>
+  <div><button id="ofind">FIND A GAME</button><button class="sec" id="ocreate">PRIVATE ROOM</button><button class="sec" id="ojoin">JOIN</button></div>
   <p id="ostatus" style="min-height:24px;color:#ffd978"></p><button class="sec" id="oback">BACK</button></div>
 <div class="overlay" id="lobby"><h1>LOBBY</h1><p>Room code (share this):</p><div id="lcode">----</div><div id="plist"></div><p id="lmsg" style="min-height:22px"></p>
   <div><button id="lstart">START</button><button class="sec" id="lleave">LEAVE</button></div></div>
@@ -748,7 +748,7 @@ $('tk').onclick=()=>{shopTab='k';renderShop();};$('tg').onclick=()=>{shopTab='g'
 $('bank0').textContent=save.bank;
 /* ================= ONLINE LAYER ================= */
 const CFG=window.MM_CONFIG||{};
-let ws=null,myId=-1,hostId=-1,lobbyPlayers=[],roomCode='',netInT=0,netHb=0;
+let lobbyLeft=null,lobbyPub=false,ws=null,myId=-1,hostId=-1,lobbyPlayers=[],roomCode='',netInT=0,netHb=0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const netSend=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));};
 const netStatus=t=>{$('ostatus').textContent=t;};
@@ -768,12 +768,12 @@ function netJoin(code){
   ws.onerror=()=>netStatus('Connection failed. The server may be waking up. Try again in a minute.');
 }
 function showLobby(){for(const id of['menu','online','end','shop','vote','reveal'])$(id).style.display='none';$('hud').style.display='none';$('lobby').style.display='flex';state='menu';renderLobby();musStart();}
-function renderLobby(){$('lcode').textContent=roomCode||'----';$('plist').innerHTML=lobbyPlayers.map(p=>`<div class="${p.id===hostId?'host':''}">${esc(p.name)}${p.id===hostId?' (host)':''}${p.id===myId?' - you':''}</div>`).join('');
-  const h=myId===hostId;$('lstart').style.display=h?'inline-block':'none';$('lmsg').textContent=h?'You are the host. Press START when everyone has joined. Empty seats become bots.':'Waiting for the host to start...';}
+function renderLobby(){$('lcode').textContent=lobbyPub?'PUBLIC GAME':(roomCode||'----');$('plist').innerHTML=lobbyPlayers.map(p=>`<div class="${p.id===hostId?'host':''}">${esc(p.name)}${p.id===hostId?' (host)':''}${p.id===myId?' - you':''}</div>`).join('');
+  const h=myId===hostId;$('lstart').style.display=h?'inline-block':'none';$('lmsg').textContent=lobbyLeft!=null?`Game starts in ${lobbyLeft}s...`:(lobbyPub?'Waiting for one more player to start (2 needed)...':(h?'You are the host. Press START when everyone has joined. Empty seats become bots.':'Waiting for the host to start...'));}
 function openVoteNet(){NET=NET||{};state='vote';for(const id of['menu','online','end','shop','reveal','lobby'])$(id).style.display='none';$('hud').style.display='none';$('vote').style.display='flex';
   $('cards').innerHTML='';MAPS.forEach((m,i)=>{const d=document.createElement('div');d.className='card';d.id='card'+i;d.style.background=`linear-gradient(160deg,${m.c[0]},${m.c[1]})`;d.innerHTML=`<div class="tag">${m.tag}</div><h3>${m.name}</h3><small>${m.desc}</small><div class="votes" id="v${i}">0</div>`;d.onclick=()=>{netSend({t:'vote',m:i});voteMine=i;MAPS.forEach((x,j)=>$('card'+j).classList.toggle('sel',j===i));};$('cards').appendChild(d);});}
 function netMsg(m){switch(m.t){
-  case'room':roomCode=m.code;myId=m.you;hostId=m.host;lobbyPlayers=m.players;NET=NET||{};if(state==='menu'){if($('online').style.display==='flex'||$('lobby').style.display==='flex')showLobby();}break;
+  case'room':roomCode=m.code;myId=m.you;hostId=m.host;lobbyPlayers=m.players;lobbyLeft=m.left;lobbyPub=!!m.pub;NET=NET||{};if(state==='menu'){if($('online').style.display==='flex'||$('lobby').style.display==='flex')showLobby();}break;
   case'vote':if(state!=='vote')openVoteNet();MAPS.forEach((x,i)=>{const el=$('v'+i);if(el)el.textContent=m.counts[i];});if(m.win!=null){MAPS.forEach((x,i)=>$('card'+i).classList.toggle('win',i===m.win));$('vtimer').textContent='Winner: '+MAPS[m.win].name;}else $('vtimer').textContent=Math.max(0,Math.ceil(m.left))+'s';break;
   case's':applySnap(m);break;
   case'start':startOnlineRound(m);break;
@@ -833,6 +833,7 @@ function netEnd(m){for(const r of m.roles){const e=ents[r[0]];if(e){e.role=r[1];
 $('onlineBtn').onclick=()=>{$('menu').style.display='none';$('online').style.display='flex';netStatus((CFG.server&&!CFG.server.includes('YOUR-APP'))?'':'No server set yet. See the README (docs/config.js).');};
 $('oback').onclick=()=>{$('online').style.display='none';$('menu').style.display='flex';};
 $('ocreate').onclick=()=>netJoin(null);
+$('ofind').onclick=()=>netJoin('PUBLIC');
 $('ojoin').onclick=()=>{const c=$('ocode').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){netStatus('Enter the 4-letter room code.');return;}netJoin(c);};
 $('lstart').onclick=()=>netSend({t:'start'});
 $('lleave').onclick=()=>location.reload();

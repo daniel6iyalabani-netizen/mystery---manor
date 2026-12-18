@@ -16,7 +16,8 @@ const MAPDATA = {};
 function loadMaps(data) { for (const id of MAPS) MAPDATA[id] = new Geo(data[id]); }
 
 class Room {
-  constructor(code, onEmpty) {
+  constructor(code, onEmpty, isPublic = false) {
+    this.isPublic = isPublic; this.lobbyT = -1; this.lastLeft = -2;
     this.code = code; this.onEmpty = onEmpty;
     this.clients = new Map();      // slot id -> client { id, name, kd, gd, send(obj) }
     this.hostId = -1;
@@ -50,7 +51,8 @@ class Room {
   }
   sendRoom() {
     const players = this.humans().map(c => ({ id: c.id, name: c.name }));
-    for (const c of this.humans()) c.send({ t: 'room', code: this.code, you: c.id, host: this.hostId, players });
+    const left = this.lobbyT >= 0 ? Math.ceil(this.lobbyT) : null; this.lastLeft = left;
+    for (const c of this.humans()) c.send({ t: 'room', code: this.isPublic ? 'PUBLIC' : this.code, you: c.id, host: this.hostId, players, left, pub: this.isPublic });
   }
   bcast(o) { for (const c of this.humans()) c.send(o); }
 
@@ -296,6 +298,10 @@ class Room {
   // ---------- tick ----------
   tick() {
     const now = Date.now(); const dt = Math.min(0.2, (now - this.last) / 1000); this.last = now;
+    if (this.phase === 'lobby' && this.isPublic) {
+      if (this.clients.size >= 2) { if (this.lobbyT < 0) this.lobbyT = this.clients.size >= MAX_HUMANS ? 3 : 20; this.lobbyT -= dt; if (this.lobbyT <= 0) { this.lobbyT = -1; this.startVote(); this.sendRoom(); return; } if (Math.ceil(this.lobbyT) !== this.lastLeft) this.sendRoom(); }
+      else if (this.lobbyT >= 0) { this.lobbyT = -1; this.sendRoom(); }
+    }
     if (this.phase === 'vote') return this.tickVote(dt);
     if (this.phase !== 'play' || this.over) return;
     if (this.grace > 0) this.grace -= dt;
