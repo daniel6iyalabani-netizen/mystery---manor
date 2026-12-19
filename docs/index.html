@@ -89,7 +89,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #plist .host{border-color:#ffc83d}
 #lcode{font-size:clamp(40px,9vw,80px);letter-spacing:.25em;color:#ffd978;font-weight:800}
 /* ---- mobile / touch ---- */
-html,body{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+html,body{touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #tc{display:none;position:fixed;inset:0;z-index:3;pointer-events:none}
 #lz{position:absolute;right:0;top:0;bottom:0;width:62%;pointer-events:auto}
 #jz{position:absolute;left:0;bottom:0;width:38%;height:62%;pointer-events:auto}
@@ -122,6 +122,8 @@ body.touch #fsMenu{display:inline-block}
 }
 #sndBtn{position:fixed;left:10px;top:10px;z-index:60;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(20,24,40,.7);color:#fff;font-size:20px;padding:0;margin:0;cursor:pointer;box-shadow:none;touch-action:manipulation}
 body.touch #tEmo{top:60px}
+.overlay{touch-action:pan-y;-webkit-overflow-scrolling:touch}
+canvas,#tc,#lz,#jz{touch-action:none}
 </style>
 <div id="vig"></div>
 <div id="bars"><i></i><i></i></div><div id="cap"><h2 id="cap1"></h2><p id="cap2"></p></div>
