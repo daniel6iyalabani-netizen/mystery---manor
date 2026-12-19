@@ -929,6 +929,10 @@ if(TOUCH){
 
 (function(){const b=$('sndBtn');b.textContent=muted?'\u{1F507}':'\u{1F50A}';b.onclick=()=>{A();toggleMute();};})();
 
+if(/[?&]debug/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:60px;top:8px;z-index:200;background:rgba(0,0,0,.75);color:#0f0;font:11px monospace;padding:4px 6px;pointer-events:none;max-width:60vw';document.body.appendChild(d);let last='none';
+  for(const ev of['touchstart','touchmove','touchend'])addEventListener(ev,e=>{last=ev+' '+(e.target.id||e.target.tagName);},{capture:true,passive:true});
+  setInterval(()=>{d.textContent=`touch=${TOUCH} state=${state} hud=${$('hud').style.display} tc=${$('tc').style.display} player=${!!player} alive=${player&&player.alive} cut=${!!cut} keys=${['KeyW','KeyA','KeyS','KeyD'].filter(k=>keys[k]).join('')} net=${!!NET} last=${last} ${innerWidth}x${innerHeight}`;},200);}
+
 
 buildMap(MAPS[0]);loop();
 window.__mm={get state(){return state;},get ents(){return ents;},get player(){return player;},get cut(){return cut;},get colliders(){return colliders;},get nodes(){return NODES;},MAPS,startRound,openVote,MAXC,usePower,mapHash};
