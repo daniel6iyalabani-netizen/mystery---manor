@@ -30,3 +30,13 @@ Open the Pages link, **PLAY ONLINE**, **CREATE ROOM**, send the 4-letter code to
 - Cosmetics are trusted from the client (a modified client could equip items it doesn't own). Accounts and server-side inventory are a later step.
 - Movement is client-reported but speed/position-checked by the server. Combat, roles, coins and bots are server-side. There is no lag compensation yet.
 - One server instance holds all rooms in memory. Thousands of players means several instances plus a matchmaker (later step).
+
+## Scaling to many servers (matchmaker)
+One game server holds roughly 200 players at once on the free plan (see `server/loadtest.js`). To go beyond that:
+1. Deploy more copies of `server/` on Render. Give each an env var `SERVER_ID` = one letter (A, B, C...). Room codes then start with that letter.
+2. Deploy `matchmaker/` (Node, no dependencies, start command `npm start`) with env var
+   `SERVERS` = `A=https://server-a.onrender.com,B=https://server-b.onrender.com` (letter = that server's SERVER_ID).
+   Optional `CAP` = soft player limit per server (default 150).
+3. In `docs/config.js` set `matchmaker: 'https://your-matchmaker.onrender.com'`.
+
+FIND A GAME then goes to the server with the fullest open room (or the emptiest server), and a room code is routed by its first letter. `GET /stats` on the matchmaker shows load. Tests: `cd matchmaker && npm test`.

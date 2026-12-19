@@ -811,12 +811,20 @@ const E=id=>ents[id];
 const fx2=v=>+v.toFixed(2);
 try{const n=localStorage.getItem('mm_name');if(n)$('oname').value=n;}catch(e){}
 
-function netJoin(code){
-  if(!CFG.server||CFG.server.includes('YOUR-APP')){netStatus('No server set. Edit docs/config.js (see README).');return;}
+async function netJoin(code){
+  const mmURL=CFG.matchmaker&&!CFG.matchmaker.includes('YOUR-');
+  let target=CFG.server;
+  if(mmURL){
+    netStatus('Finding a server... (it may take up to a minute to wake up)');
+    try{const q=code==='PUBLIC'?'/assign':code?'/route?code='+encodeURIComponent(code):'/assign?mode=new';
+      const r=await fetch(CFG.matchmaker.replace(/\/$/,'')+q);const j=await r.json();if(!r.ok||!j.server){netStatus(j.error||'No server available.');return;}target=j.server;}
+    catch(e){netStatus('Could not reach the matchmaker. Try again in a minute.');return;}
+  }
+  if(!target||target.includes('YOUR-APP')){netStatus('No server set yet. See the README (docs/config.js).');return;}
   const name=($('oname').value||'Player').replace(/[^A-Za-z0-9 _-]/g,'').slice(0,12)||'Player';
   try{localStorage.setItem('mm_name',name);}catch(e){}
   netStatus('Connecting... (a sleeping server can take up to a minute)');
-  try{ws=new WebSocket(CFG.server);}catch(e){netStatus('Could not connect.');return;}
+  try{ws=new WebSocket(target);}catch(e){netStatus('Could not connect.');return;}
   ws.onopen=()=>netSend({t:'join',room:code||null,name,kd:save.eq.k,gd:save.eq.g,open:$('oopen')?$('oopen').checked:true});
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}netMsg(m);};
   ws.onclose=()=>{if(NET){addFeed('Disconnected from server');setTimeout(()=>location.reload(),2500);}else netStatus('Disconnected.');};
