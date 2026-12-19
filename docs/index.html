@@ -120,9 +120,12 @@ body.touch #fsMenu{display:inline-block}
  .overlay button{padding:8px 16px;margin:3px}
  .mc{transform:none}
 }
+#sndBtn{position:fixed;left:10px;top:10px;z-index:60;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(20,24,40,.7);color:#fff;font-size:20px;padding:0;margin:0;cursor:pointer;box-shadow:none;touch-action:manipulation}
+body.touch #tEmo{top:60px}
 </style>
 <div id="vig"></div>
 <div id="bars"><i></i><i></i></div><div id="cap"><h2 id="cap1"></h2><p id="cap2"></p></div>
+<button id="sndBtn" title="Sound on/off (M)">&#128266;</button>
 <div id="tc"><div id="lz"></div><div id="jz"></div><div id="joy"><i id="knob"></i></div>
   <div id="tb"><button id="tPrim">STAB</button><button id="tSec">THROW</button><button id="tPow">POWER</button><button id="tJump">JUMP</button></div>
   <button id="tEmo">&#128515;</button><button id="tFs">&#9974;</button><div id="tPan"></div></div>
@@ -186,7 +189,7 @@ const camera=new T.PerspectiveCamera(68,innerWidth/innerHeight,.1,500);
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
 
 /* audio */
-let ac,master,noiseB,muted=false;
+let ac,master,noiseB,muted=(()=>{try{return localStorage.getItem('mm_muted')==='1';}catch(e){return false;}})();
 function A(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=muted?0:.9;master.connect(ac.destination);const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;noiseB=b;}catch(e){ac=null;}}if(ac&&ac.state==='suspended'){try{ac.resume();}catch(e){}}return ac;}
 function beep(f,d,type='sine',vol=.08,slide=0,when=0){try{if(!A())return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02);}catch(e){}}
 function nz(d,vol,type,freq,q=1,slide=0,when=0){try{if(!A())return;const t=ac.currentTime+when,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseB;f.type=type;f.frequency.setValueAtTime(freq,t);if(slide)f.frequency.exponentialRampToValueAtTime(Math.max(40,freq+slide),t+d);f.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*1.5);s.stop(t+d+.02);}catch(e){}}
@@ -225,7 +228,7 @@ const MEL=[[293.66,1],[392,1],[392,.5],[440,.5],[392,.5],[370,.5],[329.6,1],[329
 function bellNote(f,d,when,vol=.035){beep(f,d*1.6+.2,'sine',vol,0,Math.max(0,when));beep(f*2.01,d*.8+.1,'triangle',vol*.4,0,Math.max(0,when));nz(.04,.012,'highpass',7000,1,0,Math.max(0,when));}
 function musStart(){if(musOn||!A())return;musOn=true;musNext=ac.currentTime+.1;musIdx=0;musTimer=setInterval(()=>{if(!ac)return;while(musNext<ac.currentTime+.35){const[f,b]=MEL[musIdx%MEL.length],d=b*.42;bellNote(f,d,musNext-ac.currentTime);if(musIdx%2===0)bellNote(f/2,d*2,musNext-ac.currentTime,.02);musNext+=d;musIdx++;if(musIdx%MEL.length===0)musNext+=.8;}},120);}
 function musStop(){musOn=false;clearInterval(musTimer);musTimer=null;}
-function toggleMute(){muted=!muted;if(A())master.gain.value=muted?0:.9;}
+function toggleMute(){muted=!muted;try{localStorage.setItem('mm_muted',muted?'1':'0');}catch(e){}if(A())master.gain.value=muted?0:.9;const b=document.getElementById('sndBtn');if(b)b.textContent=muted?'\u{1F507}':'\u{1F50A}';}
 
 /* textures */
 function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.anisotropy=8;t.encoding=T.sRGBEncoding;return t;}
@@ -923,6 +926,8 @@ if(TOUCH){
     $('tPow').style.display=player.alive?'block':'none';$('tJump').style.display=player.alive?'block':'none';$('tEmo').style.display=player.alive?'block':'none';},200);
   document.addEventListener('contextmenu',e=>e.preventDefault());
 }
+
+(function(){const b=$('sndBtn');b.textContent=muted?'\u{1F507}':'\u{1F50A}';b.onclick=()=>{A();toggleMute();};})();
 
 
 buildMap(MAPS[0]);loop();
