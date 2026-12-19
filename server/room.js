@@ -36,9 +36,30 @@ class Room {
     if (this.phase !== 'lobby') return 'Round in progress. Try again in a minute.';
     if (this.clients.size >= MAX_HUMANS) return 'Room is full (10 players).';
     let id = 0; while (this.clients.has(id)) id++;
-    c.id = id; c.lastIn = 0; this.clients.set(id, c);
+    c.id = id; c.lastIn = 0; c.tok = require('crypto').randomBytes(8).toString('hex'); c.gone = false; this.clients.set(id, c);
     if (this.hostId < 0) this.hostId = id;
     this.sendRoom(); return null;
+  }
+  // connection dropped: in a round, keep the seat for 60s (a bot plays it meanwhile) so the player can rejoin
+  detach(c) {
+    if (!this.clients.has(c.id)) return;
+    if (this.phase === 'play' && !this.over && this.ents[c.id] && this.ents[c.id].human) {
+      c.gone = true; c.goneT = 60; c.send = () => {};
+      const e = this.ents[c.id]; e.human = false; e.bot = this.newBot(); e.wasHuman = true; return;
+    }
+    this.leave(c);
+  }
+  reattach(tok, send) {
+    for (const c of this.clients.values()) if (c.gone && c.tok === tok) {
+      c.gone = false; c.send = send; this.sendRoom();
+      if (this.phase === 'play' && this.ents[c.id] && !this.over) {
+        const e = this.ents[c.id]; e.human = true; e.bot = null; e.wasHuman = false; e.lastIn = Date.now(); e.fix = [+e.x.toFixed(2), +e.z.toFixed(2)];
+        const roster = this.ents.map(o => ({ id: o.id, name: o.name, x: +o.x.toFixed(2), z: +o.z.toFixed(2), kd: o.kd, gd: o.gd }));
+        c.send({ t: 'start', resume: true, map: this.map, hash: this.geo.hash, ents: roster, role: e.role, coins: this.coins.map(k => [k.id, k.x, k.z]), rt: this.roundT, gd: this.gunDrop ? [+this.gunDrop.x.toFixed(2), +this.gunDrop.z.toFixed(2)] : null });
+      }
+      return c;
+    }
+    return null;
   }
   leave(c) {
     if (!this.clients.has(c.id)) return;
@@ -52,7 +73,7 @@ class Room {
   sendRoom() {
     const players = this.humans().map(c => ({ id: c.id, name: c.name }));
     const left = this.lobbyT >= 0 ? Math.ceil(this.lobbyT) : null; this.lastLeft = left;
-    for (const c of this.humans()) c.send({ t: 'room', code: this.isPublic ? 'PUBLIC' : this.code, you: c.id, host: this.hostId, players, left, pub: this.isPublic, open: this.open });
+    for (const c of this.humans()) c.send({ t: 'room', code: this.isPublic ? 'PUBLIC' : this.code, rc: this.code, tok: c.tok, you: c.id, host: this.hostId, players, left, pub: this.isPublic, open: this.open });
   }
   bcast(o) { for (const c of this.humans()) c.send(o); }
 
@@ -148,7 +169,7 @@ class Room {
       case 'shoot': {
         const d = this.dir(m.d); if (!d || !Array.isArray(m.o) || m.o.length < 3) break;
         const O = { x: num(m.o[0]), y: num(m.o[1]), z: num(m.o[2]) };
-        if (Math.hypot(O.x - e.x, O.z - e.z) > 3 || Math.abs(O.y - (e.y + 1.5)) > 3) break;   // origin must be near the player
+        if (Math.hypot(O.x - e.x, O.z - e.z) > 7.5 || Math.abs(O.y - (e.y + 1.5)) > 8) break;   // origin = third-person camera, must be near the player
         e.face = f; this.shoot(e, O, d); break;
       }
     }
@@ -226,6 +247,8 @@ class Room {
     const lk = this.lastKill;
     this.bcast({ t: 'end', w, why, murderer: m.id, sheriff: s.id, killer: lk && lk.v === m && lk.k ? lk.k.id : -1, roles: this.ents.map(e => [e.id, e.role, e.coins]) });
     this.phase = 'lobby'; this.projs = []; this.coins = [];
+    for (const c of [...this.clients.values()]) if (c.gone) this.leave(c);
+    if (!this.clients.size) return;
     this.sendRoom();
   }
 
@@ -303,6 +326,8 @@ class Room {
       if (this.clients.size >= 2) { if (this.lobbyT < 0) this.lobbyT = this.clients.size >= MAX_HUMANS ? 3 : 20; this.lobbyT -= dt; if (this.lobbyT <= 0) { this.lobbyT = -1; this.startVote(); this.sendRoom(); return; } if (Math.ceil(this.lobbyT) !== this.lastLeft) this.sendRoom(); }
       else if (this.lobbyT >= 0) { this.lobbyT = -1; this.sendRoom(); }
     }
+    for (const c of [...this.clients.values()]) if (c.gone) { c.goneT -= dt; if (c.goneT <= 0) this.leave(c); }
+    if (!this.clients.size) return;
     if (this.phase === 'vote') return this.tickVote(dt);
     if (this.phase !== 'play' || this.over) return;
     if (this.grace > 0) this.grace -= dt;

@@ -42,6 +42,28 @@ for (const mapIdx of [0, 1, 2, 3, 4]) {
   for (const m of [{ t: 'in' }, { t: 'act', a: 'shoot', o: 'x', d: 5 }, { t: 'act', a: 'throw', d: [0, 0, 0] }, { t: 'vote', m: 99 }, { t: 'act', a: 'emote', e: '<x>' }]) r.onMsg(c, m);
   adv(r, 1); console.log('anti-cheat + malformed input ok');
 }
+// reconnect: drop mid-round, a bot plays the seat, rejoin restores it
+{
+  const r = new Room('TEST', () => {}); clearInterval(r.timer); const a = mk('A'), b = mk('B'); r.join(a); r.join(b); r.onMsg(a, { t: 'start' }); r.botVotes = []; r.onMsg(a, { t: 'vote', m: 0 }); r.onMsg(b, { t: 'vote', m: 0 }); adv(r, 15); adv(r, 4.5);
+  const tok = a.tok; assert(tok && a.msgs.some(m => m.t === 'room' && m.tok === tok && m.rc === 'TEST'), 'token sent');
+  r.ents.forEach(o => { if (o.id > 1) { o.cdAtk = 1e9; o.cdThrow = 1e9; } });
+  r.detach(a); assert(a.gone && !r.ents[0].human && r.ents[0].bot, 'seat kept for a bot');
+  assert(!r.reattach('wrong', () => {}), 'bad token refused');
+  adv(r, 5);
+  const got = []; const back = r.reattach(tok, o => got.push(o)); assert(back === a, 'rejoin ok');
+  const st = got.find(m => m.t === 'start'); assert(st && st.resume && st.ents.length === 10 && st.role === r.ents[0].role, 'resume message');
+  assert(r.ents[0].human && !r.ents[0].bot, 'human control restored');
+  adv(r, 1); assert(got.some(m => m.t === 's'), 'snapshots resume');
+  r.detach(a); adv(r, 61); assert(!r.clients.has(a.id), 'seat released after 60s');
+  console.log('reconnect ok');
+}
+// shooting from a third-person camera position is accepted
+{
+  const r = new Room('TEST', () => {}); clearInterval(r.timer); const a = mk('A'); r.join(a); r.onMsg(a, { t: 'start' }); r.botVotes = []; r.onMsg(a, { t: 'vote', m: 0 }); adv(r, 15); adv(r, 4.5);
+  const e = r.ents[0]; e.role = 'sheriff'; e.hasGun = true; e.cdShoot = 0; r.ents.forEach(o => { if (o.id) { o.cdAtk = 1e9; o.cdThrow = 1e9; } });
+  const before = r.ev.length; r.onAct(a, { t: 'act', a: 'shoot', o: [e.x + 4, e.y + 6, e.z], d: [0, -0.3, 0.95], f: 0 }); assert(r.ev.some(x => x.k === 'atk' && x.a === 'shoot'), 'camera-origin shot accepted');
+  console.log('camera-origin shooting ok');
+}
 // leave handling
 {
   const r = new Room('TEST', () => {}); clearInterval(r.timer); const a = mk('A'), b = mk('B'); r.join(a); r.join(b); r.leave(a); assert(r.hostId === 1, 'host migrates'); console.log('host migration ok');

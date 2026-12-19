@@ -39,6 +39,12 @@ wss.on('connection', (ws, req) => {
     if (--tokens < 0) return;
     let m; try { m = JSON.parse(buf.toString()); } catch (e) { return; }
     if (!m || typeof m.t !== 'string') return;
+    if (m.t === 'join' && m.rejoin) {
+      if (client) return;
+      const rr = rooms.get(String(m.room || '').toUpperCase().slice(0, 4)); const c = rr && rr.reattach(String(m.rejoin), send);
+      if (!c) return send({ t: 'err', msg: 'Could not rejoin.' });
+      client = c; room = rr; return;
+    }
     if (m.t === 'join') {
       if (client) return;
       let r;
@@ -59,7 +65,7 @@ wss.on('connection', (ws, req) => {
     }
     if (client && room) room.onMsg(client, m);
   });
-  ws.on('close', () => { clearInterval(refill); if (client && room) room.leave(client); });
+  ws.on('close', () => { clearInterval(refill); if (client && room) { if (client.send === send) room.detach(client); } });
   ws.on('error', () => {});
   const ping = setInterval(() => { if (!alive) return ws.terminate(); alive = false; try { ws.ping(); } catch (e) {} }, 20000);
   ws.on('close', () => clearInterval(ping));
