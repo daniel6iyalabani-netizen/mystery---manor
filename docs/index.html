@@ -126,6 +126,7 @@ body.touch #tEmo{top:60px}
 <div id="vig"></div>
 <div id="bars"><i></i><i></i></div><div id="cap"><h2 id="cap1"></h2><p id="cap2"></p></div>
 <button id="sndBtn" title="Sound on/off (M)">&#128266;</button>
+<div id="errb" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:300;background:#a00;color:#fff;font:12px monospace;padding:4px 8px;pointer-events:none"></div>
 <div id="tc"><div id="lz"></div><div id="jz"></div><div id="joy"><i id="knob"></i></div>
   <div id="tb"><button id="tPrim">STAB</button><button id="tSec">THROW</button><button id="tPow">POWER</button><button id="tJump">JUMP</button></div>
   <button id="tEmo">&#128515;</button><button id="tFs">&#9974;</button><div id="tPan"></div></div>
@@ -170,6 +171,7 @@ body.touch #tEmo{top:60px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="config.js"></script>
 <script>
+window.addEventListener("error",function(e){var b=document.getElementById("errb");if(b){b.style.display="block";b.textContent="Error: "+e.message+" ("+(e.lineno||"?")+")";}});
 (()=>{
 "use strict";
 const T=THREE,$=id=>document.getElementById(id);
@@ -887,7 +889,8 @@ const TOUCH=(typeof matchMedia!=='undefined'&&matchMedia('(pointer:coarse)').mat
 const fsOK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 function goFull(){try{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){const p=f.call(el);if(p&&p.catch)p.catch(()=>{});}
   if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}
-if(TOUCH){
+let touchInit=false;
+function initTouch(){if(touchInit)return;touchInit=true;
   document.body.classList.add('touch');
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
   const tc=$('tc'),jz=$('jz'),lz=$('lz'),knob=$('knob'),joy=$('joy');
@@ -919,13 +922,14 @@ if(TOUCH){
   $('tEmo').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(pan.style.display==='flex'){pan.style.display='none';return;}
     pan.innerHTML='';ownedEmotes().slice(0,9).forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.name;b.addEventListener('touchstart',ev=>{ev.preventDefault();ev.stopPropagation();playEmote(i);pan.style.display='none';},{passive:false});pan.appendChild(b);});pan.style.display='flex';},{passive:false});
   // show / label the controls
-  setInterval(()=>{const on=$('hud').style.display==='block'&&(state==='play'||state==='reveal');tc.style.display=on?'block':'none';
+  setInterval(()=>{const on=$('hud').style.display!=='none'&&$('hud').style.display!==''&&state!=='menu'&&state!=='vote'&&state!=='end';tc.style.display=on?'block':'none';
     if(!on||!player){if(!on)setKeys(0,0);return;}
     $('tPrim').textContent=!player.alive?'NEXT':player.role==='murderer'?'STAB':'SHOOT';
     $('tSec').style.display=player.alive&&player.role==='murderer'?'block':'none';
     $('tPow').style.display=player.alive?'block':'none';$('tJump').style.display=player.alive?'block':'none';$('tEmo').style.display=player.alive?'block':'none';},200);
   document.addEventListener('contextmenu',e=>e.preventDefault());
 }
+if(TOUCH)initTouch();else addEventListener('touchstart',initTouch,{once:true,passive:true});
 
 (function(){const b=$('sndBtn');b.textContent=muted?'\u{1F507}':'\u{1F50A}';b.onclick=()=>{A();toggleMute();};})();
 
