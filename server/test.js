@@ -8,6 +8,7 @@ const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exit(1);
 const real = global.setTimeout; global.setTimeout = (f, ms) => { pend.push([T + ms, f]); return 0; }; const pend = [];
 const adv = (r, sec) => { for (let i = 0; i < sec * 20; i++) { T += 50; for (let j = pend.length - 1; j >= 0; j--) if (pend[j][0] <= T) pend.splice(j, 1)[0][1](); r.tick(); } };
 
+function freezeStart(r) { let n = 0; while (r.phase !== 'play' && n++ < 400) adv(r, 0.05); r.ents.forEach(o => { o.cdAtk = 1e9; o.cdThrow = 1e9; o.cdShoot = 0; }); }
 function mk(name) { const c = { name, kd: 'k0', gd: 'g0', msgs: [], send(o) { this.msgs.push(o); } }; return c; }
 let leaks = 0;
 for (const mapIdx of [0, 1, 2, 3, 4]) {
@@ -44,9 +45,8 @@ for (const mapIdx of [0, 1, 2, 3, 4]) {
 }
 // reconnect: drop mid-round, a bot plays the seat, rejoin restores it
 {
-  const r = new Room('TEST', () => {}); clearInterval(r.timer); const a = mk('A'), b = mk('B'); r.join(a); r.join(b); r.onMsg(a, { t: 'start' }); r.botVotes = []; r.onMsg(a, { t: 'vote', m: 0 }); r.onMsg(b, { t: 'vote', m: 0 }); adv(r, 15); adv(r, 4.5);
+  const r = new Room('TEST', () => {}); clearInterval(r.timer); const a = mk('A'), b = mk('B'); r.join(a); r.join(b); r.onMsg(a, { t: 'start' }); r.botVotes = []; r.onMsg(a, { t: 'vote', m: 0 }); r.onMsg(b, { t: 'vote', m: 0 }); freezeStart(r); adv(r, 4.5);
   const tok = a.tok; assert(tok && a.msgs.some(m => m.t === 'room' && m.tok === tok && m.rc === 'TEST'), 'token sent');
-  r.ents.forEach(o => { if (o.id > 1) { o.cdAtk = 1e9; o.cdThrow = 1e9; } });
   r.detach(a); assert(a.gone && !r.ents[0].human && r.ents[0].bot, 'seat kept for a bot');
   assert(!r.reattach('wrong', () => {}), 'bad token refused');
   adv(r, 5);
@@ -59,9 +59,9 @@ for (const mapIdx of [0, 1, 2, 3, 4]) {
 }
 // shooting from a third-person camera position is accepted
 {
-  const r = new Room('TEST', () => {}); clearInterval(r.timer); const a = mk('A'); r.join(a); r.onMsg(a, { t: 'start' }); r.botVotes = []; r.onMsg(a, { t: 'vote', m: 0 }); adv(r, 15); adv(r, 4.5);
-  const e = r.ents[0]; e.role = 'sheriff'; e.hasGun = true; e.cdShoot = 0; r.ents.forEach(o => { if (o.id) { o.cdAtk = 1e9; o.cdThrow = 1e9; } });
-  const before = r.ev.length; r.onAct(a, { t: 'act', a: 'shoot', o: [e.x + 4, e.y + 6, e.z], d: [0, -0.3, 0.95], f: 0 }); assert(r.ev.some(x => x.k === 'atk' && x.a === 'shoot'), 'camera-origin shot accepted');
+  const r = new Room('TEST', () => {}); clearInterval(r.timer); const a = mk('A'); r.join(a); r.onMsg(a, { t: 'start' }); r.botVotes = []; r.onMsg(a, { t: 'vote', m: 0 }); freezeStart(r); adv(r, 4.5);
+  const e = r.ents[0]; e.role = 'sheriff'; e.hasGun = true; e.cdShoot = 0;
+  const before = r.ev.length; r.onAct(a, { t: 'act', a: 'shoot', o: [e.x + 4, e.y + 6, e.z], d: [0, -0.3, 0.95], f: 0 }); assert(r.ev.some(x => x.k === 'atk' && x.a === 'shoot'), 'camera-origin shot accepted alive=' + e.alive + ' over=' + r.over + ' grace=' + r.grace + ' phase=' + r.phase + ' cd=' + e.cdShoot + ' hasGun=' + e.hasGun);
   console.log('camera-origin shooting ok');
 }
 // leave handling
