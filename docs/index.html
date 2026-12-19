@@ -135,6 +135,7 @@ body.touch .field{margin:2px 0}
 body.touch #online h1,body.touch #lobby h1,body.touch #vote h1,body.touch #shop h1{font-size:26px}
 .mini{font-size:13px;opacity:.75;margin:10px 0}
 body.touch .mini{display:none}
+#lvl{margin:8px auto 2px;width:min(300px,80%)}#lvTxt{font-size:13px;font-weight:800;letter-spacing:.08em;color:#7ad0ff;margin-bottom:4px}.lvbar{height:9px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}.lvbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3a7bd5,#7ad0ff)}
 </style>
 <div id="vig"></div>
 <div id="bars"><i></i><i></i></div><div id="cap"><h2 id="cap1"></h2><p id="cap2"></p></div>
@@ -156,6 +157,7 @@ body.touch .mini{display:none}
   <h1>MYSTERY <span class="g">MANOR</span></h1>
   <div id="cd">Merry Christmas!</div>
   <div class="mini">WASD move &middot; Mouse look &middot; J stab / shoot &middot; Q power &middot; M sound</div>
+  <div id="lvl"><div id="lvTxt">LEVEL 1</div><div class="lvbar"><i id="lvBar"></i></div></div>
   <p style="font-size:16px">Coins: <b style="color:var(--gold)" id="bank0">0</b></p>
   <div><button id="play">PLAY</button><button class="sec" id="shopBtn">SHOP</button><button class="sec" id="fsMenu">FULL SCREEN</button><button id="onlineBtn" style="background:linear-gradient(#3a7bd5,#1f4f9a);color:#fff;border:2px solid #ffd978">PLAY ONLINE</button></div>
   </div>
@@ -484,6 +486,10 @@ const EMOTES=[
 const ALL=[...KNIVES,...GUNS,...EMOTES];
 let save={bank:0,owned:['k0','g0','m0'],eq:{k:'k0',g:'g0'}};
 try{const s=JSON.parse(localStorage.getItem('mystery_manor_save_v2'));if(s&&s.owned&&s.eq)save=s;}catch(e){}
+if(typeof save.xp!=='number')save.xp=0;
+const MAXLV=100,xpNeed=L=>Math.round(30+8*L+.06*L*L);   // XP to go from level L to L+1 (about 62,000 XP in total, roughly 800 rounds, to reach 100)
+function lvInfo(xp){let L=1,r=xp;while(L<MAXLV&&r>=xpNeed(L)){r-=xpNeed(L);L++;}return{L,cur:L>=MAXLV?1:r,need:L>=MAXLV?1:xpNeed(L)};}
+function updLevel(){const i=lvInfo(save.xp);const t=document.getElementById('lvTxt'),b=document.getElementById('lvBar');if(t)t.textContent=i.L>=MAXLV?'LEVEL 100 (MAX)':`LEVEL ${i.L}  -  ${i.cur}/${i.need} XP`;if(b)b.style.width=(100*i.cur/i.need)+'%';}
 const persist=()=>{try{localStorage.setItem('mystery_manor_save_v2',JSON.stringify(save));}catch(e){}};
 const byId=id=>ALL.find(i=>i.id===id);
 const rarity=p=>p<=0?['COMMON','#9aa4b2']:p<1000?['UNCOMMON','#4dff88']:p<5000?['RARE','#4da3ff']:p<12000?['EPIC','#b36bff']:['GODLY','#ffc83d'];
@@ -565,10 +571,10 @@ function kill(v,k){if(!v.alive)return;v.alive=false;v.knifeOutT=0;v.gunOutT=0;v.
 function checkEnd(){if(state!=='play')return;const m=ents.find(e=>e.role==='murderer'),others=ents.filter(e=>e.role!=='murderer'&&e.alive);
   if(!m.alive)endRound('innocents','The murderer was eliminated.');else if(!others.length)endRound('murderer','Everyone else was eliminated.');}
 function endRound(w,why){state='end';const m=ents.find(e=>e.role==='murderer'),s=ents.find(e=>e.role==='sheriff'),won=(player.role==='murderer')===(w==='murderer');
-  const bonus=(won?35:5)+(player.alive?10:0),gain=player.coins+bonus;save.bank+=gain;persist();
+  const bonus=(won?35:5)+(player.alive?10:0);let gain=player.coins+bonus;const xpGain=20+player.coins+(won?40:0)+(player.alive?15:0),lv0=lvInfo(save.xp).L;save.xp+=xpGain;const lv1=lvInfo(save.xp).L;let lvBonus=0;for(let l=lv0+1;l<=lv1;l++)if(l%10===0)lvBonus+=200;gain+=lvBonus;save.bank+=gain;persist();updLevel();
   $('etitle').textContent=won?'VICTORY':'DEFEAT';$('etitle').style.color=won?'var(--green)':'var(--red)';
   $('esub').textContent=(w==='murderer'?'The murderer wins. ':'The innocents win. ')+why;
-  $('edetail').innerHTML=`Murderer: <b style="color:var(--red)">${m.name}</b> &nbsp; Sheriff: <b style="color:var(--blue)">${s.name}</b><br>Earned <b style="color:var(--gold)">+${gain} coins</b> (${player.coins} collected + ${bonus} bonus). Total: <b style="color:var(--gold)">${save.bank}</b>`;
+  $('edetail').innerHTML=`Murderer: <b style="color:var(--red)">${m.name}</b> &nbsp; Sheriff: <b style="color:var(--blue)">${s.name}</b><br>Earned <b style="color:var(--gold)">+${gain} coins</b> (${player.coins} collected + ${bonus} bonus). Total: <b style="color:var(--gold)">${save.bank}</b><br><b style="color:#7ad0ff">+${xpGain} XP</b> &middot; Level ${lv1}${lv1>lv0?` <b style="color:#ffd23f">LEVEL UP! (+${lv1-lv0})</b>`:''}${lvBonus?` &middot; Level bonus +${lvBonus} coins`:''}`;
   cutEnd(w,m);sting(won?'win':'lose');}
 
 /* combat */
@@ -723,7 +729,7 @@ function drawIcon(cv,it,kind,rc){const w=cv.width=240,h=cv.height=100,g=cv.getCo
   else if(kind==='k'){g.rotate(-.7);g.fillStyle=hx(it.handle||0x222222);g.fillRect(-6,-34,12,22);g.fillStyle='#555';g.fillRect(-12,-14,24,5);g.fillStyle=hx(it.blade);g.shadowColor=it.glow?hx(it.glow):'#fff';g.shadowBlur=it.glow?18:4;const L=it.type==='katana'?90:it.type==='dagger'?40:60;g.beginPath();g.moveTo(-6,-9);g.lineTo(6,-9);g.lineTo(it.type==='cane'?6:0,-9+L);g.closePath();g.fill();}
   else{g.fillStyle=hx(it.body);g.shadowColor=it.emi?hx(it.tracer):'#000';g.shadowBlur=it.emi?14:0;g.fillRect(-42,-14,74,22);g.fillRect(-60,-8,24,10);g.fillStyle='#222';g.save();g.rotate(.3);g.fillRect(-10,6,16,34);g.restore();if(it.emi){g.fillStyle=hx(it.tracer);g.fillRect(-36,-9,62,5);}}
   g.restore();}
-function renderShop(){$('bank').textContent=save.bank;$('bank0').textContent=save.bank;const list=shopTab==='k'?KNIVES:shopTab==='g'?GUNS:EMOTES,box_=$('items');box_.innerHTML='';
+function renderShop(){$('bank').textContent=save.bank;$('bank0').textContent=save.bank;updLevel();const list=shopTab==='k'?KNIVES:shopTab==='g'?GUNS:EMOTES,box_=$('items');box_.innerHTML='';
   for(const[id,tab]of[['tk','k'],['tg','g'],['te','m']])$(id).className=shopTab===tab?'':'sec';
   list.forEach(it=>{const own=save.owned.includes(it.id),eq=(shopTab==='k'&&save.eq.k===it.id)||(shopTab==='g'&&save.eq.g===it.id),[rn,rc]=rarity(it.price);
     const d=document.createElement('div');d.className='it';d.style.borderColor=rc;const cv=document.createElement('canvas');d.appendChild(cv);drawIcon(cv,it,shopTab,rc);
@@ -735,7 +741,7 @@ function renderShop(){$('bank').textContent=save.bank;$('bank0').textContent=sav
     else{b.textContent='EQUIP';b.onclick=()=>{save.eq[shopTab]=it.id;persist();renderShop();};}
     d.appendChild(b);box_.appendChild(d);});}
 function openShop(from){shopFrom=from;for(const id of['menu','end'])$(id).style.display='none';$('shop').style.display='flex';renderShop();}
-function closeShop(){$('shop').style.display='none';$(shopFrom).style.display='flex';$('bank0').textContent=save.bank;}
+function closeShop(){$('shop').style.display='none';$(shopFrom).style.display='flex';$('bank0').textContent=save.bank;updLevel();}
 
 /* ================= HUD / LOOP ================= */
 function hud(dt){const p=player,al=ents.filter(e=>e.alive).length,m=Math.max(0,Math.ceil(roundT));
@@ -794,7 +800,7 @@ $('tk').onclick=()=>{shopTab='k';renderShop();};$('tg').onclick=()=>{shopTab='g'
   $('cd').textContent=d===0?'Merry Christmas!':d+(d===1?' day':' days')+' until Christmas';
   const cv=$('snow'),g=cv.getContext('2d');let fl=[];const fit=()=>{cv.width=innerWidth;cv.height=innerHeight;fl=Array.from({length:Math.min(170,Math.floor(innerWidth/8))},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:rnd(1,3.6),s:rnd(.4,1.4),p:Math.random()*6}));};fit();addEventListener('resize',fit);
   let t=0;(function f(){requestAnimationFrame(f);if($('menu').style.display==='none')return;t+=.016;g.clearRect(0,0,cv.width,cv.height);g.fillStyle='rgba(255,255,255,.85)';for(const o of fl){o.y+=o.s;o.x+=Math.sin(t+o.p)*.4;if(o.y>cv.height+4){o.y=-4;o.x=Math.random()*cv.width;}g.beginPath();g.arc(o.x,o.y,o.r,0,7);g.fill();}})();})();
-$('bank0').textContent=save.bank;
+$('bank0').textContent=save.bank;updLevel();
 /* ================= ONLINE LAYER ================= */
 const CFG=window.MM_CONFIG||{};
 let lobbyOpen=true,lobbyLeft=null,lobbyPub=false,ws=null,myId=-1,hostId=-1,lobbyPlayers=[],roomCode='',netInT=0,netHb=0;
@@ -842,11 +848,11 @@ async function netJoin(code){
   }
   if(!target||target.includes('YOUR-APP')){clearInterval(connTick);netStatus('No server set yet. See the README (docs/config.js).');return;}
   lastTarget=target;
-  joinBase={t:'join',room:code||null,name,kd:save.eq.k,gd:save.eq.g,open:$('oopen')?$('oopen').checked:true};
+  joinBase={t:'join',room:code||null,name,kd:save.eq.k,gd:save.eq.g,lv:lvInfo(save.xp).L,open:$('oopen')?$('oopen').checked:true};
   connectWS(target,true);
 }
 function showLobby(){for(const id of['menu','online','end','shop','vote','reveal'])$(id).style.display='none';$('hud').style.display='none';$('lobby').style.display='flex';state='menu';renderLobby();musStart();}
-function renderLobby(){$('lcode').textContent=lobbyPub?'PUBLIC GAME':(roomCode||'----');$('plist').innerHTML=lobbyPlayers.map(p=>`<div class="${p.id===hostId?'host':''}">${esc(p.name)}${p.id===hostId?' (host)':''}${p.id===myId?' - you':''}</div>`).join('');
+function renderLobby(){$('lcode').textContent=lobbyPub?'PUBLIC GAME':(roomCode||'----');$('plist').innerHTML=lobbyPlayers.map(p=>`<div class="${p.id===hostId?'host':''}">Lv ${p.lv||1} &middot; ${esc(p.name)}${p.id===hostId?' (host)':''}${p.id===myId?' - you':''}</div>`).join('');
   const h=myId===hostId;const lo=$('lopen');lo.style.display=(h&&!lobbyPub)?'inline-block':'none';lo.textContent=lobbyOpen?'RANDOM PLAYERS: ON':'RANDOM PLAYERS: OFF';$('lstart').style.display=h?'inline-block':'none';$('lmsg').textContent=lobbyLeft!=null?`Game starts in ${lobbyLeft}s...`:(lobbyPub?'Waiting for one more player to start (2 needed)...':(h?'You are the host. Press START when everyone has joined. Empty seats become bots.':'Waiting for the host to start...'));}
 function openVoteNet(){NET=NET||{};state='vote';for(const id of['menu','online','end','shop','reveal','lobby'])$(id).style.display='none';$('hud').style.display='none';$('vote').style.display='flex';
   $('cards').innerHTML='';MAPS.forEach((m,i)=>{const d=document.createElement('div');d.className='card';d.id='card'+i;d.style.background=`linear-gradient(160deg,${m.c[0]},${m.c[1]})`;d.innerHTML=`<div class="tag">${m.tag}</div><h3>${m.name}</h3><small>${m.desc}</small><div class="votes" id="v${i}">0</div>`;d.onclick=()=>{netSend({t:'vote',m:i});voteMine=i;MAPS.forEach((x,j)=>$('card'+j).classList.toggle('sel',j===i));};$('cards').appendChild(d);});}
@@ -859,7 +865,7 @@ function netMsg(m){switch(m.t){
   case'err':if(reconnecting||resumeWait){location.reload();return;}netStatus(m.msg);if(state!=='menu'){addFeed(m.msg);}break;}}
 function netEnt(info){const i=info.id;const e={id:info.id,name:info.name,isPlayer:info.id===myId,role:'innocent',alive:true,x:info.x,z:info.z,y:0,vy:0,face:rnd(0,6.28),phase:0,curSpeed:0,hasGun:false,coins:0,cdAtk:0,cdThrow:0,cdShoot:0,knifeOutT:0,gunOutT:0,attackAnim:0,
     kd:(info.kd&&info.kd[0]==='k'&&byId(info.kd))||KNIVES[0],gd:(info.gd&&info.gd[0]==='g'&&byId(info.gd))||GUNS[0],emote:null,cdPow:0,ghostT:0,boostT:0,scanT:0,bloodT:0,bot:{route:[],goal:null,reroute:0,idle:0,react:0,lx:0,lz:0,chk:0,mode:''},net:{tx:info.x,ty:0,tz:info.z,tf:0}};
-  e.g=makeChar(SHIRTS[i%8],SKINS[i%SKINS.length],pick([0x1a1410,0x3b2a1a,0x6b4a22,0xb08a3c,0x222222]),e.name,e.isPlayer,e.kd,e.gd);e.scanS=scanSprite();e.g.add(e.scanS);return e;}
+  e.g=makeChar(SHIRTS[i%8],SKINS[i%SKINS.length],pick([0x1a1410,0x3b2a1a,0x6b4a22,0xb08a3c,0x222222]),info.lv?`[${info.lv}] ${e.name}`:e.name,e.isPlayer,e.kd,e.gd);e.scanS=scanSprite();e.g.add(e.scanS);return e;}
 function mkCoin(id,x,z){const g=new T.Group(),m=new T.Mesh(new T.CylinderGeometry(.34,.34,.07,28),new T.MeshStandardMaterial({color:0xffc83d,metalness:.6,roughness:.3,emissive:0x6a4300,emissiveIntensity:.8}));m.rotation.z=Math.PI/2;m.castShadow=true;g.add(m);g.position.set(x,1,z);scene.add(g);coins.push({m:g,x,z,t:Math.random()*6,id});}
 function startOnlineRound(m){
   const map=MAPS.find(x=>x.id===m.map)||MAPS[0];resetCut();lastKill=null;clearRound();if(map!==curMap)buildMap(map);
