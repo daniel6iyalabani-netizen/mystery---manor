@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <title>Mystery Manor</title>
 <meta name="claude:search" content="A 3D third-person murder mystery game in the browser with five maps (three indoor with roofs, two outdoor), a map vote where the most voted map wins, hidden roles (murderer, sheriff, innocent), AI bots, coins, and an expensive shop for knives, guns and emotes. Similar in spirit to the Roblox murder mystery genre.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#05070d"><link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--red:#ff4d4d;--blue:#4da3ff;--green:#4dff88;--gold:#ffc83d}
 html,body{margin:0;height:100%;background:#05070d;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;user-select:none}
 canvas{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -86,9 +88,45 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #plist div{background:#121a2c;border:1px solid #2a3350;border-radius:10px;padding:8px 14px;margin:5px 0;text-align:left;font-weight:700}
 #plist .host{border-color:#ffc83d}
 #lcode{font-size:clamp(40px,9vw,80px);letter-spacing:.25em;color:#ffd978;font-weight:800}
+/* ---- mobile / touch ---- */
+html,body{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#tc{display:none;position:fixed;inset:0;z-index:3;pointer-events:none}
+#lz{position:absolute;right:0;top:0;bottom:0;width:62%;pointer-events:auto}
+#jz{position:absolute;left:0;bottom:0;width:38%;height:62%;pointer-events:auto}
+#joy{position:absolute;left:28px;bottom:26px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.28)}
+#knob{position:absolute;left:38px;top:38px;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.4)}
+#tb button,#tEmo,#tFs{pointer-events:auto;position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(20,24,40,.62);color:#fff;font-weight:800;font-size:12px;padding:0;touch-action:none;box-shadow:none}
+#tPrim{right:26px;bottom:34px;width:92px;height:92px;background:rgba(200,50,60,.7)!important;font-size:15px!important}
+#tSec{right:134px;bottom:26px;width:68px;height:68px}
+#tPow{right:114px;bottom:104px;width:68px;height:68px;background:rgba(90,60,200,.7)!important}
+#tJump{right:30px;bottom:136px;width:64px;height:64px}
+#tEmo{left:16px;top:60px;width:44px;height:44px;font-size:20px}
+#tFs{right:12px;top:12px;width:40px;height:40px;font-size:18px;display:none}
+#tPan{display:none;pointer-events:auto;position:absolute;left:66px;top:56px;max-width:46%;background:rgba(8,10,18,.85);border-radius:12px;padding:8px;gap:6px;flex-wrap:wrap}
+#tPan button{position:static!important;width:auto!important;height:auto!important;border-radius:10px!important;padding:8px 10px!important;font-size:13px!important}
+#rot{display:none;position:fixed;inset:0;z-index:99;background:#05070d;color:#fff;align-items:center;justify-content:center;text-align:center;font-size:20px;padding:30px;flex-direction:column;gap:14px}
+#fsMenu{display:none}
+body.touch #emotes{display:none}
+body.touch #cds{transform:translateX(-50%) scale(.72);transform-origin:bottom center;bottom:8px}
+body.touch #hint{bottom:74px;font-size:13px}
+body.touch #top{top:6px;gap:6px;transform:translateX(-50%) scale(.8);transform-origin:top center}
+body.touch #feed{top:46px;right:62px;font-size:12px}
+body.touch #fsMenu{display:inline-block}
+@media (orientation:portrait){body.touch #rot{display:flex}}
+@media (max-height:520px){
+ .overlay{padding:8px;justify-content:flex-start}
+ .overlay h1{font-size:clamp(22px,8vh,44px);margin:2px 0}
+ .overlay p{font-size:12px;margin:3px 0}
+ .overlay button{padding:8px 16px;margin:3px}
+ .mc{transform:none}
+}
 </style>
 <div id="vig"></div>
 <div id="bars"><i></i><i></i></div><div id="cap"><h2 id="cap1"></h2><p id="cap2"></p></div>
+<div id="tc"><div id="lz"></div><div id="jz"></div><div id="joy"><i id="knob"></i></div>
+  <div id="tb"><button id="tPrim">STAB</button><button id="tSec">THROW</button><button id="tPow">POWER</button><button id="tJump">JUMP</button></div>
+  <button id="tEmo">&#128515;</button><button id="tFs">&#9974;</button><div id="tPan"></div></div>
+<div id="rot"><div style="font-size:46px">&#128241;&#8635;</div><div>Rotate your phone to landscape</div><div style="font-size:13px;opacity:.6">iPhone: tap Share, then Add to Home Screen, to play full screen.</div></div>
 <div id="hud">
   <div id="top"><div class="pill" id="role">-</div><div class="pill" id="timer">3:00</div><div class="pill" id="alive">8 alive</div><div class="pill" id="coins">Coins 0</div><div class="pill" id="mapname"></div></div>
   <div id="feed"></div><div id="cross"></div><div id="hint"></div>
@@ -109,17 +147,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <span><b>Q</b> use your role power</span><span><b>M</b> mute / unmute sound</span><span><b>1 to 9</b> play an emote you own</span><span><b>Arrow keys</b> look if mouse lock is blocked</span>
   </div>
   <p style="font-size:16px">Your coins: <b style="color:var(--gold)" id="bank0">0</b> &nbsp;&middot;&nbsp; Max 50 per round</p>
-  <div><button id="play">PLAY</button><button class="sec" id="shopBtn">SHOP</button><button id="onlineBtn" style="background:linear-gradient(#3a7bd5,#1f4f9a);color:#fff;border:2px solid #ffd978">PLAY ONLINE</button></div>
-  <p style="font-size:12px;opacity:.55">Keyboard and mouse needed. Original game, not affiliated with any other title. Progress saves in this browser.</p>
+  <div><button id="play">PLAY</button><button class="sec" id="shopBtn">SHOP</button><button class="sec" id="fsMenu">FULL SCREEN</button><button id="onlineBtn" style="background:linear-gradient(#3a7bd5,#1f4f9a);color:#fff;border:2px solid #ffd978">PLAY ONLINE</button></div>
+  <p style="font-size:12px;opacity:.55">Works with keyboard and mouse, or touch on your phone. Original game, not affiliated with any other title. Progress saves in this browser.</p>
   </div>
 </div>
-<div class="overlay" id="online"><h1>PLAY ONLINE</h1><p>Create a room and share the 4-letter code, or join a friend's room. Empty seats are filled by bots.</p>
+<div class="overlay" id="online"><h1>PLAY ONLINE</h1><p>FIND A GAME drops you in a match with other players (up to 10). Or make a private room and share the code. Empty seats are filled by bots.</p>
   <div class="field"><label>YOUR NAME</label><input id="oname" maxlength="12" placeholder="Player"></div>
-  <div class="field"><label>ROOM CODE (to join)</label><input id="ocode" maxlength="4" placeholder="ABCD" style="text-transform:uppercase"></div>
+  <div class="field"><label><input type="checkbox" id="oopen" checked style="width:auto"> Let random players fill my private room</label></div>
+  <div class="field"><label>ROOM CODE (to join a friend)</label><input id="ocode" maxlength="4" placeholder="ABCD" style="text-transform:uppercase"></div>
   <div><button id="ofind">FIND A GAME</button><button class="sec" id="ocreate">PRIVATE ROOM</button><button class="sec" id="ojoin">JOIN</button></div>
   <p id="ostatus" style="min-height:24px;color:#ffd978"></p><button class="sec" id="oback">BACK</button></div>
 <div class="overlay" id="lobby"><h1>LOBBY</h1><p>Room code (share this):</p><div id="lcode">----</div><div id="plist"></div><p id="lmsg" style="min-height:22px"></p>
-  <div><button id="lstart">START</button><button class="sec" id="lleave">LEAVE</button></div></div>
+  <div><button class="sec" id="lopen" style="display:none"></button><button id="lstart">START</button><button class="sec" id="lleave">LEAVE</button></div></div>
 <div class="overlay" id="vote"><h1>VOTE FOR A MAP</h1><p>Most votes wins. Ties are random. <b id="vtimer"></b></p><div id="cards"></div></div>
 <div class="overlay" id="shop"><h1>SHOP</h1><p>Your coins: <b style="color:var(--gold)" id="bank"></b></p><div id="tabs"><button id="tk">KNIVES</button><button class="sec" id="tg">GUNS</button><button class="sec" id="te">EMOTES</button></div><div id="items"></div><button class="sec" id="shopBack">BACK</button></div>
 <div class="overlay" id="reveal"><p id="rsub" style="font-size:18px;margin:0"></p><h1 id="rtitle"></h1><p id="rdesc" style="font-size:18px"></p></div>
@@ -748,7 +787,7 @@ $('tk').onclick=()=>{shopTab='k';renderShop();};$('tg').onclick=()=>{shopTab='g'
 $('bank0').textContent=save.bank;
 /* ================= ONLINE LAYER ================= */
 const CFG=window.MM_CONFIG||{};
-let lobbyLeft=null,lobbyPub=false,ws=null,myId=-1,hostId=-1,lobbyPlayers=[],roomCode='',netInT=0,netHb=0;
+let lobbyOpen=true,lobbyLeft=null,lobbyPub=false,ws=null,myId=-1,hostId=-1,lobbyPlayers=[],roomCode='',netInT=0,netHb=0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const netSend=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));};
 const netStatus=t=>{$('ostatus').textContent=t;};
@@ -762,18 +801,18 @@ function netJoin(code){
   try{localStorage.setItem('mm_name',name);}catch(e){}
   netStatus('Connecting... (a sleeping server can take up to a minute)');
   try{ws=new WebSocket(CFG.server);}catch(e){netStatus('Could not connect.');return;}
-  ws.onopen=()=>netSend({t:'join',room:code||null,name,kd:save.eq.k,gd:save.eq.g});
+  ws.onopen=()=>netSend({t:'join',room:code||null,name,kd:save.eq.k,gd:save.eq.g,open:$('oopen')?$('oopen').checked:true});
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}netMsg(m);};
   ws.onclose=()=>{if(NET){addFeed('Disconnected from server');setTimeout(()=>location.reload(),2500);}else netStatus('Disconnected.');};
   ws.onerror=()=>netStatus('Connection failed. The server may be waking up. Try again in a minute.');
 }
 function showLobby(){for(const id of['menu','online','end','shop','vote','reveal'])$(id).style.display='none';$('hud').style.display='none';$('lobby').style.display='flex';state='menu';renderLobby();musStart();}
 function renderLobby(){$('lcode').textContent=lobbyPub?'PUBLIC GAME':(roomCode||'----');$('plist').innerHTML=lobbyPlayers.map(p=>`<div class="${p.id===hostId?'host':''}">${esc(p.name)}${p.id===hostId?' (host)':''}${p.id===myId?' - you':''}</div>`).join('');
-  const h=myId===hostId;$('lstart').style.display=h?'inline-block':'none';$('lmsg').textContent=lobbyLeft!=null?`Game starts in ${lobbyLeft}s...`:(lobbyPub?'Waiting for one more player to start (2 needed)...':(h?'You are the host. Press START when everyone has joined. Empty seats become bots.':'Waiting for the host to start...'));}
+  const h=myId===hostId;const lo=$('lopen');lo.style.display=(h&&!lobbyPub)?'inline-block':'none';lo.textContent=lobbyOpen?'RANDOM PLAYERS: ON':'RANDOM PLAYERS: OFF';$('lstart').style.display=h?'inline-block':'none';$('lmsg').textContent=lobbyLeft!=null?`Game starts in ${lobbyLeft}s...`:(lobbyPub?'Waiting for one more player to start (2 needed)...':(h?'You are the host. Press START when everyone has joined. Empty seats become bots.':'Waiting for the host to start...'));}
 function openVoteNet(){NET=NET||{};state='vote';for(const id of['menu','online','end','shop','reveal','lobby'])$(id).style.display='none';$('hud').style.display='none';$('vote').style.display='flex';
   $('cards').innerHTML='';MAPS.forEach((m,i)=>{const d=document.createElement('div');d.className='card';d.id='card'+i;d.style.background=`linear-gradient(160deg,${m.c[0]},${m.c[1]})`;d.innerHTML=`<div class="tag">${m.tag}</div><h3>${m.name}</h3><small>${m.desc}</small><div class="votes" id="v${i}">0</div>`;d.onclick=()=>{netSend({t:'vote',m:i});voteMine=i;MAPS.forEach((x,j)=>$('card'+j).classList.toggle('sel',j===i));};$('cards').appendChild(d);});}
 function netMsg(m){switch(m.t){
-  case'room':roomCode=m.code;myId=m.you;hostId=m.host;lobbyPlayers=m.players;lobbyLeft=m.left;lobbyPub=!!m.pub;NET=NET||{};if(state==='menu'){if($('online').style.display==='flex'||$('lobby').style.display==='flex')showLobby();}break;
+  case'room':roomCode=m.code;myId=m.you;hostId=m.host;lobbyPlayers=m.players;lobbyLeft=m.left;lobbyOpen=m.open!==false;lobbyPub=!!m.pub;NET=NET||{};if(state==='menu'){if($('online').style.display==='flex'||$('lobby').style.display==='flex')showLobby();}break;
   case'vote':if(state!=='vote')openVoteNet();MAPS.forEach((x,i)=>{const el=$('v'+i);if(el)el.textContent=m.counts[i];});if(m.win!=null){MAPS.forEach((x,i)=>$('card'+i).classList.toggle('win',i===m.win));$('vtimer').textContent='Winner: '+MAPS[m.win].name;}else $('vtimer').textContent=Math.max(0,Math.ceil(m.left))+'s';break;
   case's':applySnap(m);break;
   case'start':startOnlineRound(m);break;
@@ -835,9 +874,55 @@ $('oback').onclick=()=>{$('online').style.display='none';$('menu').style.display
 $('ocreate').onclick=()=>netJoin(null);
 $('ofind').onclick=()=>netJoin('PUBLIC');
 $('ojoin').onclick=()=>{const c=$('ocode').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){netStatus('Enter the 4-letter room code.');return;}netJoin(c);};
+$('lopen').onclick=()=>netSend({t:'open',v:!lobbyOpen});
 $('lstart').onclick=()=>netSend({t:'start'});
 $('lleave').onclick=()=>location.reload();
 $('again').onclick=()=>{if(NET&&ws){$('end').style.display='none';showLobby();}else openVote();};
+
+/* ================= MOBILE / TOUCH ================= */
+const TOUCH=(typeof matchMedia!=='undefined'&&matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window);
+const fsOK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+function goFull(){try{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){const p=f.call(el);if(p&&p.catch)p.catch(()=>{});}
+  if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}
+if(TOUCH){
+  document.body.classList.add('touch');
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
+  const tc=$('tc'),jz=$('jz'),lz=$('lz'),knob=$('knob'),joy=$('joy');
+  if(fsOK){$('tFs').style.display='block';$('tFs').onclick=goFull;$('fsMenu').onclick=goFull;}else $('fsMenu').style.display='none';
+  addEventListener('pointerdown',()=>{if(fsOK&&!document.fullscreenElement&&!document.webkitFullscreenElement&&state!=='menu')goFull();},{once:true});
+  addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),250));
+  // joystick
+  let jid=null,jc={x:0,y:0};
+  const setKeys=(dx,dy)=>{const m=Math.hypot(dx,dy);const on=m>.28;keys.KeyD=on&&dx>.35;keys.KeyA=on&&dx<-.35;keys.KeyW=on&&dy<-.35;keys.KeyS=on&&dy>.35;keys.ShiftLeft=m>.95;
+    knob.style.transform=`translate(${dx*40}px,${dy*40}px)`;};
+  const jmove=t=>{let dx=(t.clientX-jc.x)/55,dy=(t.clientY-jc.y)/55;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}setKeys(dx,dy);};
+  jz.addEventListener('touchstart',e=>{e.preventDefault();if(jid!==null)return;const t=e.changedTouches[0];jid=t.identifier;jc={x:t.clientX,y:t.clientY};
+    joy.style.left=Math.max(10,t.clientX-64)+'px';joy.style.bottom=Math.max(10,innerHeight-t.clientY-64)+'px';jmove(t);},{passive:false});
+  jz.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===jid)jmove(t);},{passive:false});
+  const jend=e=>{for(const t of e.changedTouches)if(t.identifier===jid){jid=null;setKeys(0,0);joy.style.left='28px';joy.style.bottom='26px';}};
+  jz.addEventListener('touchend',jend);jz.addEventListener('touchcancel',jend);
+  // look
+  let lid=null,lx=0,ly=0;
+  lz.addEventListener('touchstart',e=>{e.preventDefault();if(lid!==null)return;const t=e.changedTouches[0];lid=t.identifier;lx=t.clientX;ly=t.clientY;},{passive:false});
+  lz.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===lid){if(player&&!cut){yaw-=(t.clientX-lx)*.0055;pitch=clamp(pitch+(t.clientY-ly)*.0045,-.5,1.1);}lx=t.clientX;ly=t.clientY;}},{passive:false});
+  const lend=e=>{for(const t of e.changedTouches)if(t.identifier===lid)lid=null;};lz.addEventListener('touchend',lend);lz.addEventListener('touchcancel',lend);
+  // buttons
+  const tap=(id,fn)=>{$(id).addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();fn(true);},{passive:false});$(id).addEventListener('touchend',e=>{e.preventDefault();fn(false);},{passive:false});$(id).addEventListener('touchcancel',()=>fn(false));};
+  tap('tPrim',d=>{if(d&&state==='play')primary();});
+  tap('tSec',d=>{if(d&&state==='play')secondary();});
+  tap('tJump',d=>{keys.Space=d;});
+  tap('tPow',d=>{if(d&&state==='play'&&!cut&&player&&player.alive){player.face=Math.atan2(-Math.sin(yaw),-Math.cos(yaw));if(NET)netAct('power');else usePower(player);}});
+  const pan=$('tPan');
+  $('tEmo').addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(pan.style.display==='flex'){pan.style.display='none';return;}
+    pan.innerHTML='';ownedEmotes().slice(0,9).forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.name;b.addEventListener('touchstart',ev=>{ev.preventDefault();ev.stopPropagation();playEmote(i);pan.style.display='none';},{passive:false});pan.appendChild(b);});pan.style.display='flex';},{passive:false});
+  // show / label the controls
+  setInterval(()=>{const on=$('hud').style.display==='block'&&(state==='play'||state==='reveal');tc.style.display=on?'block':'none';
+    if(!on||!player){if(!on)setKeys(0,0);return;}
+    $('tPrim').textContent=!player.alive?'NEXT':player.role==='murderer'?'STAB':'SHOOT';
+    $('tSec').style.display=player.alive&&player.role==='murderer'?'block':'none';
+    $('tPow').style.display=player.alive?'block':'none';$('tJump').style.display=player.alive?'block':'none';$('tEmo').style.display=player.alive?'block':'none';},200);
+  document.addEventListener('contextmenu',e=>e.preventDefault());
+}
 
 
 buildMap(MAPS[0]);loop();

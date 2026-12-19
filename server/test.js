@@ -16,8 +16,8 @@ for (const mapIdx of [0, 1, 2, 3, 4]) {
   assert(r.hostId === 0, 'host');
   r.onMsg(cs[0], { t: 'start' }); assert(r.phase === 'vote', 'vote phase'); r.botVotes = [];
   for (const c of cs) r.onMsg(c, { t: 'vote', m: mapIdx });
-  adv(r, 15); assert(r.phase === 'play', 'round started'); assert(r.map === MAPS[mapIdx], 'vote winner ' + r.map);
-  const st = cs[0].msgs.find(m => m.t === 'start'); assert(st && st.ents.length === 8 && st.coins.length === 42, 'start msg');
+  adv(r, 15); assert(cs[0].msgs.some(m => m.t === 'start'), 'round started'); assert(r.map === MAPS[mapIdx], 'vote winner ' + r.map);
+  const st = cs[0].msgs.find(m => m.t === 'start'); assert(st && st.ents.length === 10 && st.coins.length === 42, 'start msg');
   assert(st.hash === r.geo.hash, 'hash');
   // humans stand still; bots play. run until end
   let n = 0; while (r.phase === 'play' && n++ < 20 * 200) adv(r, 0.05 * 20 / 20);

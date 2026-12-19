@@ -2,7 +2,7 @@
 const { Geo, clamp, WH } = require('./geometry');
 
 const MAPS = ['manor', 'station', 'mall', 'forest', 'town'];
-const MAXC = 50, ROUND_T = 180, GRACE = 3.8, VOTE_T = 12, MAX_HUMANS = 8, SEATS = 8;
+const MAXC = 50, ROUND_T = 180, GRACE = 3.8, VOTE_T = 12, MAX_HUMANS = 10, SEATS = 10;
 const POW = { murderer: 14, sheriff: 30, innocent: 25 };
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -16,8 +16,8 @@ const MAPDATA = {};
 function loadMaps(data) { for (const id of MAPS) MAPDATA[id] = new Geo(data[id]); }
 
 class Room {
-  constructor(code, onEmpty, isPublic = false) {
-    this.isPublic = isPublic; this.lobbyT = -1; this.lastLeft = -2;
+  constructor(code, onEmpty, isPublic = false, open = true) {
+    this.isPublic = isPublic; this.open = isPublic || open; this.lobbyT = -1; this.lastLeft = -2;
     this.code = code; this.onEmpty = onEmpty;
     this.clients = new Map();      // slot id -> client { id, name, kd, gd, send(obj) }
     this.hostId = -1;
@@ -34,7 +34,7 @@ class Room {
   // ---------- lobby ----------
   join(c) {
     if (this.phase !== 'lobby') return 'Round in progress. Try again in a minute.';
-    if (this.clients.size >= MAX_HUMANS) return 'Room is full (8 players).';
+    if (this.clients.size >= MAX_HUMANS) return 'Room is full (10 players).';
     let id = 0; while (this.clients.has(id)) id++;
     c.id = id; c.lastIn = 0; this.clients.set(id, c);
     if (this.hostId < 0) this.hostId = id;
@@ -52,13 +52,14 @@ class Room {
   sendRoom() {
     const players = this.humans().map(c => ({ id: c.id, name: c.name }));
     const left = this.lobbyT >= 0 ? Math.ceil(this.lobbyT) : null; this.lastLeft = left;
-    for (const c of this.humans()) c.send({ t: 'room', code: this.isPublic ? 'PUBLIC' : this.code, you: c.id, host: this.hostId, players, left, pub: this.isPublic });
+    for (const c of this.humans()) c.send({ t: 'room', code: this.isPublic ? 'PUBLIC' : this.code, you: c.id, host: this.hostId, players, left, pub: this.isPublic, open: this.open });
   }
   bcast(o) { for (const c of this.humans()) c.send(o); }
 
   // ---------- messages ----------
   onMsg(c, m) {
     switch (m.t) {
+      case 'open': if (c.id === this.hostId && this.phase === 'lobby' && !this.isPublic) { this.open = !!m.v; this.sendRoom(); } break;
       case 'start': if (c.id === this.hostId && this.phase === 'lobby') this.startVote(); break;
       case 'vote': if (this.phase === 'vote' && !this.voteWin && Number.isInteger(m.m) && m.m >= 0 && m.m < MAPS.length) this.votes.set(c.id, m.m); break;
       case 'in': if (this.phase === 'play') this.onInput(c, m); break;
@@ -92,7 +93,7 @@ class Room {
   startRound(mapId) {
     this.phase = 'play'; this.map = mapId; this.geo = MAPDATA[mapId]; const G = this.geo;
     this.roundT = ROUND_T; this.grace = GRACE; this.projs = []; this.coins = []; this.gunDrop = null; this.ev = []; this.over = false;
-    const roles = shuffle(['murderer', 'sheriff', 'innocent', 'innocent', 'innocent', 'innocent', 'innocent', 'innocent']);
+    const roles = shuffle(['murderer', 'sheriff', ...Array(SEATS - 2).fill('innocent')]);
     const spawn = shuffle(G.nodes.map((n, i) => i)); const used = []; const names = shuffle(BOT_NAMES);
     this.ents = [];
     for (let i = 0; i < SEATS; i++) {
