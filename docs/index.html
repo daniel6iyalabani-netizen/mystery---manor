@@ -133,6 +133,8 @@ body.touch #online>p:first-of-type{display:none}
 body.touch .field input{padding:6px 10px;font-size:16px}
 body.touch .field{margin:2px 0}
 body.touch #online h1,body.touch #lobby h1,body.touch #vote h1,body.touch #shop h1{font-size:26px}
+.mini{font-size:13px;opacity:.75;margin:10px 0}
+body.touch .mini{display:none}
 </style>
 <div id="vig"></div>
 <div id="bars"><i></i><i></i></div><div id="cap"><h2 id="cap1"></h2><p id="cap2"></p></div>
@@ -154,19 +156,13 @@ body.touch #online h1,body.touch #lobby h1,body.touch #vote h1,body.touch #shop 
   <div class="tag2">&#10052; HOLIDAY EDITION &#10052;</div>
   <h1>MYSTERY <span class="g">MANOR</span></h1>
   <div id="cd">Merry Christmas!</div>
-  <p>One of eight guests is the <b style="color:var(--red)">murderer</b>, one is the <b style="color:var(--blue)">sheriff</b>, the rest are <b style="color:var(--green)">innocent</b>. Vote for a map, survive 3 minutes, collect coins and spend them in the shop.</p>
-  <div class="keys">
-    <span><b>W A S D</b> move</span><span><b>Mouse</b> look (click to capture)</span>
-    <span><b>Shift</b> sprint</span><span><b>Space</b> jump</span>
-    <span><b>Left click / J</b> stab or shoot</span><span><b>Right click / F</b> throw knife</span>
-    <span><b>Q</b> use your role power</span><span><b>M</b> mute / unmute sound</span><span><b>1 to 9</b> play an emote you own</span><span><b>Arrow keys</b> look if mouse lock is blocked</span>
-  </div>
+  <div class="mini">WASD move &middot; Mouse look &middot; J stab / shoot &middot; Q power &middot; M sound</div>
   <p style="font-size:16px">Your coins: <b style="color:var(--gold)" id="bank0">0</b> &nbsp;&middot;&nbsp; Max 50 per round</p>
   <div><button id="play">PLAY</button><button class="sec" id="shopBtn">SHOP</button><button class="sec" id="fsMenu">FULL SCREEN</button><button id="onlineBtn" style="background:linear-gradient(#3a7bd5,#1f4f9a);color:#fff;border:2px solid #ffd978">PLAY ONLINE</button></div>
-  <p style="font-size:12px;opacity:.55">Works with keyboard and mouse, or touch on your phone. Original game, not affiliated with any other title. Progress saves in this browser.</p>
+  <p style="font-size:12px;opacity:.5;margin:6px 0 0">Original game. Progress saves in this browser.</p>
   </div>
 </div>
-<div class="overlay" id="online"><h1>PLAY ONLINE</h1><p>FIND A GAME drops you in a match with other players (up to 10). Or make a private room and share the code. Empty seats are filled by bots.</p>
+<div class="overlay" id="online"><h1>PLAY ONLINE</h1><p>Up to 10 players per match. Bots fill empty seats.</p>
   <div class="field"><label>YOUR NAME</label><input id="oname" maxlength="12" placeholder="Player"></div>
   <div class="field"><label><input type="checkbox" id="oopen" checked style="width:auto"> Let random players fill my private room</label></div>
   <div class="field"><label>ROOM CODE (to join a friend)</label><input id="ocode" maxlength="4" placeholder="ABCD" style="text-transform:uppercase"></div>
