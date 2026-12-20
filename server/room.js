@@ -231,7 +231,7 @@ class Room {
     if (v.hasGun) { v.hasGun = false; this.gunDrop = { x: v.x, z: v.z }; this.push({ k: 'gd', x: +v.x.toFixed(2), z: +v.z.toFixed(2) }); }
     if (k && k.role === 'murderer') k.bloodT = 12;
     this.lastKill = { k, v };
-    this.push({ k: 'kill', v: v.id, a: k ? k.id : -1, sh: v.role === 'sheriff' });
+    this.push({ k: 'kill', v: v.id, a: k ? k.id : -1, sh: v.role === 'sheriff', vm: v.role === 'murderer' ? 1 : 0 });
     if (k && k.hasGun && v.role !== 'murderer' && k.alive && k !== v) { this.push({ k: 'feed', m: `${k.name} shot an innocent!` }); this.kill(k, null); }
     this.checkEnd();
   }
