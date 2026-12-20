@@ -173,6 +173,7 @@ body.touch #lvl{margin:2px auto}body.touch #achLink,body.touch #dcLink,body.touc
 <div class="overlay" id="ach"><h1>ACHIEVEMENTS</h1><div id="achList"></div><button class="sec" id="achBack">BACK</button></div>
 <div class="overlay" id="dcov"><h1>DAILY CHALLENGES</h1><div id="dcList"></div><button class="sec" id="dcBack">BACK</button></div>
 <div id="cpan"></div>
+<div class="overlay" id="warn" style="display:flex;z-index:500;background:rgba(4,6,12,.97)"><h1>&#9888;&#65039; HEADS UP</h1><p style="max-width:460px;font-size:17px;line-height:1.5">Your coins, levels, items and achievements are saved <b>in this browser only</b>. If you clear your browser data, use private mode, or switch browser or device, your progress is lost.</p><button id="warnOk">GOT IT</button></div>
 <div id="toast"></div>
 <div class="overlay" id="online"><h1>PLAY ONLINE</h1><p>Up to 10 players per match. Bots fill empty seats.</p>
   <div class="field"><label>YOUR NAME</label><input id="oname" maxlength="12" placeholder="Player"></div>
@@ -185,7 +186,7 @@ body.touch #lvl{margin:2px auto}body.touch #achLink,body.touch #dcLink,body.touc
 <div class="overlay" id="vote"><h1>VOTE FOR A MAP</h1><p>Most votes wins. Ties are random. <b id="vtimer"></b></p><div id="cards"></div></div>
 <div class="overlay" id="shop"><h1>SHOP</h1><p>Your coins: <b style="color:var(--gold)" id="bank"></b></p><div id="tabs"><button id="tk">KNIVES</button><button class="sec" id="tg">GUNS</button><button class="sec" id="te">EMOTES</button><button class="sec" id="tp">PETS</button><button class="sec" id="tt">TRAILS</button></div><div id="items"></div><button class="sec" id="shopBack">BACK</button></div>
 <div class="overlay" id="reveal"><p id="rsub" style="font-size:18px;margin:0"></p><h1 id="rtitle"></h1><p id="rdesc" style="font-size:18px"></p></div>
-<div class="overlay" id="end"><h1 id="etitle"></h1><p id="esub"></p><p id="edetail"></p><div><button id="again">PLAY AGAIN</button><button class="sec" id="shopBtn2">SHOP</button></div></div>
+<div class="overlay" id="end"><h1 id="etitle"></h1><p id="esub"></p><p id="edetail"></p><div><button id="again">PLAY AGAIN</button><button class="sec" id="homeBtn">HOME</button><button class="sec" id="shopBtn2">SHOP</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="config.js"></script>
@@ -748,7 +749,7 @@ function cameraUpdate(dt){if(cut&&cut.cam){cut.cam(cut.t,dt);return;}
 /* ================= PLAYER / CAMERA ================= */
 function playerUpdate(dt){const p=player;if(!p.alive){p.curSpeed=0;return;}
   const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=-fz,rz=fx;let mx=0,mz=0;
-  if(keys.KeyW){mx+=fx;mz+=fz;}if(keys.KeyS){mx-=fx;mz-=fz;}if(keys.KeyD){mx+=rx;mz+=rz;}if(keys.KeyA){mx-=rx;mz-=rz;}
+  if(keys.KeyW||keys.ArrowUp){mx+=fx;mz+=fz;}if(keys.KeyS||keys.ArrowDown){mx-=fx;mz-=fz;}if(keys.KeyD||keys.ArrowRight){mx+=rx;mz+=rz;}if(keys.KeyA||keys.ArrowLeft){mx-=rx;mz-=rz;}
   const l=Math.hypot(mx,mz),sp=(keys.ShiftLeft||keys.ShiftRight?11.5:8)*(p.boostT>0?1.55:1),px=p.x,pz=p.z;
   if(l>0){mx/=l;mz/=l;p.x+=mx*sp*dt;p.z+=mz*sp*dt;resolve(p);if(p.emote&&byId(p.emote.id))p.emote=null;}
   p.curSpeed=Math.hypot(p.x-px,p.z-pz)/dt;
@@ -892,7 +893,7 @@ document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElemen
 $('play').onclick=()=>{A();openVote();};
 const first=()=>{A();if(state==='menu')musStart();};addEventListener('pointerdown',first,{once:true});addEventListener('keydown',first,{once:true});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button,.card'))sfx.click();});
-$('again').onclick=openVote;
+$('again').onclick=openVote;$('homeBtn').onclick=()=>location.reload();$('warnOk').onclick=()=>{$('warn').style.display='none';try{sessionStorage.setItem('mm_warned','1');}catch(e){}};try{if(sessionStorage.getItem('mm_warned'))$('warn').style.display='none';}catch(e){}
 $('achLink').onclick=()=>{renderAch();$('menu').style.display='none';$('ach').style.display='flex';};$('dcLink').onclick=()=>{renderDC();$('menu').style.display='none';$('dcov').style.display='flex';};$('dcBack').onclick=()=>{$('dcov').style.display='none';$('menu').style.display='flex';updLevel();};$('achBack').onclick=()=>{$('ach').style.display='none';$('menu').style.display='flex';};
 $('shopBtn').onclick=()=>openShop('menu');$('shopBtn2').onclick=()=>openShop('end');$('shopBack').onclick=closeShop;
 $('tk').onclick=()=>{shopTab='k';renderShop();};$('tg').onclick=()=>{shopTab='g';renderShop();};$('te').onclick=()=>{shopTab='m';renderShop();};$('tp').onclick=()=>{shopTab='p';renderShop();};$('tt').onclick=()=>{shopTab='t';renderShop();};
