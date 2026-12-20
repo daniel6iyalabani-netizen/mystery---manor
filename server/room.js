@@ -269,10 +269,11 @@ class Room {
     while (b.route.length > 1 && G.segHit(e.x, e.z, b.route[1].x, b.route[1].z, false, 0.5) >= 1) b.route.shift();
     let tgt = b.goal; while (b.route.length && Math.hypot(b.route[0].x - e.x, b.route[0].z - e.z) < 1.3) b.route.shift(); if (b.route.length) tgt = b.route[0];
     const dx = tgt.x - e.x, dz = tgt.z - e.z, d = Math.hypot(dx, dz); if (!b.route.length && d < 1.1) { e.curSpeed = 0; b.goal = null; return; }
-    const mx = dx / d, mz = dz / d, px = e.x, pz = e.z; e.x += mx * speed * dt; e.z += mz * speed * dt; G.resolve(e); e.curSpeed = Math.hypot(e.x - px, e.z - pz) / dt;
+    const mx = dx / d, mz = dz / d, px = e.x, pz = e.z; e.x += mx * speed * dt; e.z += mz * speed * dt; for (const o of this.ents) { if (o === e || !o.alive) continue; const sx = e.x - o.x, sz = e.z - o.z, sd = Math.hypot(sx, sz); if (sd < 1.6 && sd > 0.01) { e.x += sx / sd * (1.6 - sd) * dt * 3; e.z += sz / sd * (1.6 - sd) * dt * 3; } } G.resolve(e); e.curSpeed = Math.hypot(e.x - px, e.z - pz) / dt;
     let df = Math.atan2(mx, mz) - e.face; df = Math.atan2(Math.sin(df), Math.cos(df)); e.face += df * Math.min(1, dt * 10);
     b.chk += dt; if (b.chk > 1) { if (Math.hypot(e.x - b.lx, e.z - b.lz) < 0.8) { const n = pick(G.nodes); b.goal = { x: n.x, z: n.z }; b.route = []; b.reroute = 0; b.mode = 'wander'; } b.lx = e.x; b.lz = e.z; b.chk = 0; }
   }
+  crowd(x, z, e) { let n = 0; for (const o of this.ents) if (o !== e && o.alive && o.bot) { if (Math.hypot(o.x - x, o.z - z) < 12 || (o.bot.goal && Math.hypot(o.bot.goal.x - x, o.bot.goal.z - z) < 12)) n++; } return n; }
   setGoal(b, x, z) { if (b.goal && Math.hypot(b.goal.x - x, b.goal.z - z) < 1.5) { b.goal.x = x; b.goal.z = z; return; } b.goal = { x, z }; b.reroute = 0; }
   faceTo(e, x, z) { e.face = Math.atan2(x - e.x, z - e.z); }
   botUpdate(e, dt) {
@@ -302,7 +303,7 @@ class Room {
         if (Math.hypot(m.x - e.x, m.z - e.z) > 12) { this.setGoal(b, m.x, m.z); this.follow(e, dt, 6.4); } else e.curSpeed = 0; return;
       }
       if (!b.goal || b.mode !== 'flee') {
-        let best = null, bd = -1e9; for (let i = 0; i < 6; i++) { const n = pick(G.nodes), d = Math.hypot(n.x - m.x, n.z - m.z) - Math.hypot(n.x - e.x, n.z - e.z) * 0.35; if (d > bd) { bd = d; best = n; } }
+        let best = null, bd = -1e9; for (let i = 0; i < 9; i++) { const n = pick(G.nodes), d = Math.hypot(n.x - m.x, n.z - m.z) - Math.hypot(n.x - e.x, n.z - e.z) * 0.35 + rnd(0, 10) - this.crowd(n.x, n.z, e) * 5; if (d > bd) { bd = d; best = n; } }
         this.setGoal(b, best.x, best.z); b.mode = 'flee';
       }
       if (e.cdPow <= 0 && Math.random() < dt * 2) this.power(e);
@@ -316,9 +317,9 @@ class Room {
     }
     if (e.em) { e.curSpeed = 0; return; }
     if (!b.goal || b.mode === 'gun' || b.mode === 'flee') {
-      let best = null, bd = 40; if (e.coins < MAXC) for (const c of this.coins) { const d = Math.hypot(c.x - e.x, c.z - e.z); if (d < bd) { bd = d; best = c; } }
+      let best = null, bd = 40; if (e.coins < MAXC) for (const c of this.coins) { const d = Math.hypot(c.x - e.x, c.z - e.z); if (d < bd && !this.ents.some(o => o !== e && o.alive && o.bot && o.bot.mode === 'coin' && o.bot.goal && Math.hypot(o.bot.goal.x - c.x, o.bot.goal.z - c.z) < 3)) { bd = d; best = c; } }
       if (best) { this.setGoal(b, best.x, best.z); b.mode = 'coin'; }
-      else if (b.idle <= 0) { const n = pick(G.nodes); this.setGoal(b, n.x, n.z); b.mode = 'wander'; b.idle = rnd(0, 2); }
+      else if (b.idle <= 0) { let n = pick(G.nodes), bc = this.crowd(n.x, n.z, e); for (let i = 0; i < 2; i++) { const q = pick(G.nodes), c = this.crowd(q.x, q.z, e); if (c < bc) { bc = c; n = q; } } this.setGoal(b, n.x, n.z); b.mode = 'wander'; b.idle = rnd(0, 3); }
     }
     if (!b.goal) { b.idle -= dt; if (Math.random() < dt * 0.12) { e.em = 'm' + Math.floor(Math.random() * 8); e.emT = 5; } }
     this.follow(e, dt, 6.4);
