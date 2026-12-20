@@ -756,7 +756,7 @@ function playerUpdate(dt){const p=player;if(!p.alive){p.curSpeed=0;return;}
   const aiming=p.attackAnim>0||p.gunOutT>0||p.knifeOutT>0;let want=l>0?Math.atan2(mx,mz):p.face;if(aiming)want=Math.atan2(fx,fz);
   if(!p.emote){let df=want-p.face;df=Math.atan2(Math.sin(df),Math.cos(df));p.face+=df*Math.min(1,dt*14);}
   if(keys.Space&&p.y<=.001){p.vy=7.5;p.emote=null;sfx.jump();}p.vy-=22*dt;p.y=Math.max(0,p.y+p.vy*dt);if(p.y===0&&p.vy<0)p.vy=0;if(p.y===0&&p._air)sfx.land();p._air=p.y>.01;
-  if(keys.ArrowLeft)yaw+=dt*2.2;if(keys.ArrowRight)yaw-=dt*2.2;if(keys.ArrowUp)pitch=clamp(pitch-dt*1.5,-.5,1.1);if(keys.ArrowDown)pitch=clamp(pitch+dt*1.5,-.5,1.1);}
+  }
 function aimRay(){if(window.__aimOv&&performance.now()<window.__aimOv.t)return window.__aimOv.r;const d=new T.Vector3();camera.getWorldDirection(d);return{O:camera.position.clone(),D:d};}
 function primary(){if(cut)return;if(NET&&state==='play'&&player.alive){player.emote=null;player.face=Math.atan2(-Math.sin(yaw),-Math.cos(yaw));netAct(player.role==='murderer'?'stab':'shoot');return;}if(state==='play'&&!player.alive){specIdx++;return;}if(state!=='play'||!player.alive)return;player.emote=null;player.face=Math.atan2(-Math.sin(yaw),-Math.cos(yaw));
   if(player.role==='murderer')stab(player);else if(player.hasGun){const a=aimRay();shoot(player,a.O,a.D,0);camShake=.12;}}
