@@ -13,6 +13,7 @@ const okItem = (s, p) => typeof s === 'string' && new RegExp('^' + p + '\\d{1,2}
 const num = (v, d = 0) => (typeof v === 'number' && isFinite(v)) ? v : d;
 
 const MAPDATA = {};
+const STATS = { since: new Date().toISOString(), rounds: 0, humanSeats: 0, maps: {}, wins: {}, peakPlayers: 0 };
 function loadMaps(data) { for (const id of MAPS) MAPDATA[id] = new Geo(data[id]); }
 
 class Room {
@@ -117,6 +118,7 @@ class Room {
   // ---------- round ----------
   newBot() { return { route: [], goal: null, reroute: 0, idle: 0, react: 0, lx: 0, lz: 0, chk: 0, mode: '', trackT: 0, wantGun: undefined }; }
   startRound(mapId) {
+    STATS.rounds++; STATS.maps[mapId] = (STATS.maps[mapId] || 0) + 1; STATS.humanSeats += this.clients.size;
     this.phase = 'play'; this.map = mapId; this.geo = MAPDATA[mapId]; const G = this.geo;
     this.roundT = ROUND_T; this.grace = GRACE; this.projs = []; this.coins = []; this.gunDrop = null; this.ev = []; this.over = false;
     const roles = shuffle(['murderer', 'sheriff', ...Array(SEATS - 2).fill('innocent')]);
@@ -246,6 +248,7 @@ class Room {
     else if (!others.length) this.end('murderer', 'Everyone else was eliminated.');
   }
   end(w, why) {
+    STATS.wins[String(w)] = (STATS.wins[String(w)] || 0) + 1;
     this.over = true; const m = this.murderer(), s = this.ents.find(e => e.role === 'sheriff');
     // the last snapshot carries the kill events; send it first, then the end message
     this.snapshot();
@@ -398,4 +401,4 @@ class Room {
   }
 }
 
-module.exports = { Room, loadMaps, MAPS, cleanName, okItem };
+module.exports = { Room, loadMaps, MAPS, cleanName, okItem, STATS };

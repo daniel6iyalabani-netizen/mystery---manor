@@ -3,7 +3,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
-const { Room, loadMaps, cleanName, okItem } = require('./room');
+const { Room, loadMaps, cleanName, okItem, STATS } = require('./room');
 
 loadMaps(JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'maps.json'), 'utf8')));
 
@@ -14,6 +14,12 @@ const rooms = new Map();
 const SERVER_ID = (process.env.SERVER_ID || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 1);   // first letter of every room code, lets a matchmaker route codes to this server
 
 const server = http.createServer((req, res) => {
+  if (req.url && req.url.startsWith('/stats')) {
+    let players = 0; for (const r of rooms.values()) players += r.clients.size;
+    if (players > STATS.peakPlayers) STATS.peakPlayers = players;
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+    return res.end(JSON.stringify({ server: SERVER_ID, note: 'counts reset whenever the server restarts or sleeps', playersNow: players, roomsNow: rooms.size, ...STATS }));
+  }
   if (req.url && req.url.startsWith('/status')) {
     let players = 0; const open = [];
     for (const r of rooms.values()) { players += r.clients.size; if (r.open && r.phase === 'lobby' && r.clients.size < 10) open.push(r.clients.size); }
@@ -29,6 +35,7 @@ const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 function newCode() { for (;;) { let c = SERVER_ID; for (let i = c.length; i < 4; i++) c += LETTERS[Math.floor(Math.random() * LETTERS.length)]; if (!rooms.has(c)) return c; } }
 
 wss.on('connection', (ws, req) => {
+  { let n = 0; for (const r of rooms.values()) n += r.clients.size; if (n + 1 > STATS.peakPlayers) STATS.peakPlayers = n + 1; }
   if (ORIGINS.length && !ORIGINS.includes(req.headers.origin)) { ws.close(1008, 'origin'); return; }
   let client = null, room = null, tokens = 60, alive = true;
   const send = o => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); };
