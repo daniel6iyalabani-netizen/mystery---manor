@@ -58,7 +58,7 @@ wss.on('connection', (ws, req) => {
         if (rooms.size >= MAX_ROOMS) return send({ t: 'err', msg: 'Server is full. Try again later.' });
         const code = newCode(); r = new Room(code, c => rooms.delete(c), false, m.open !== false); rooms.set(code, r);
       }
-      client = { id: -1, name: cleanName(m.name), kd: okItem(m.kd, 'k') ? m.kd : 'k0', gd: okItem(m.gd, 'g') ? m.gd : 'g0', send, lv: Math.max(1, Math.min(100, Math.floor(+m.lv) || 1)) };
+      client = { id: -1, name: cleanName(m.name), kd: okItem(m.kd, 'k') ? m.kd : 'k0', gd: okItem(m.gd, 'g') ? m.gd : 'g0', pt: /^p[0-5]$/.test(m.pt) ? m.pt : 'p0', tr: /^t[0-5]$/.test(m.tr) ? m.tr : 't0', send, lv: Math.max(1, Math.min(100, Math.floor(+m.lv) || 1)) };
       const err = r.join(client);
       if (err) { client = null; if (!m.room && !r.clients.size) { r.destroy(); rooms.delete(r.code); } return send({ t: 'err', msg: err }); }
       room = r; return;

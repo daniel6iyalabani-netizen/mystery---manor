@@ -77,4 +77,11 @@ for (const mapIdx of [0, 1, 2, 3, 4]) {
   r.ents[a.id].alive = false; a.chatAt = 0; r.ev = []; r.onMsg(a, { t: 'chat', i: 1 }); assert(!r.ev.some(x => x.k === 'chat'), 'dead players cannot chat');
   console.log('chat ok');
 }
+// pets/trails travel to other players in the roster
+{
+  const r = new Room('TEST', () => {}); clearInterval(r.timer); const a = mk('A'); a.pt = 'p3'; a.tr = 't2'; const got = a.msgs; r.join(a); r.onMsg(a, { t: 'start' }); r.botVotes = []; r.onMsg(a, { t: 'vote', m: 0 }); freezeStart(r); adv(r, 4.5);
+  const st = got.find(m => m.t === 'start'); assert(st && st.ents && st.ents[0].pt === 'p3' && st.ents[0].tr === 't2', 'roster carries pet and trail');
+  assert(st.ents[1].pt === 'p0' && st.ents[1].tr === 't0', 'bots have no pet or trail');
+  console.log('cosmetics roster ok');
+}
 console.log('ALL TESTS PASSED'); process.exit(0);

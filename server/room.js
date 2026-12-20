@@ -54,7 +54,7 @@ class Room {
       c.gone = false; c.send = send; this.sendRoom();
       if (this.phase === 'play' && this.ents[c.id] && !this.over) {
         const e = this.ents[c.id]; e.human = true; e.bot = null; e.wasHuman = false; e.lastIn = Date.now(); e.fix = [+e.x.toFixed(2), +e.z.toFixed(2)];
-        const roster = this.ents.map(o => ({ id: o.id, name: o.name, x: +o.x.toFixed(2), z: +o.z.toFixed(2), kd: o.kd, gd: o.gd, lv: o.lv }));
+        const roster = this.ents.map(o => ({ id: o.id, name: o.name, x: +o.x.toFixed(2), z: +o.z.toFixed(2), kd: o.kd, gd: o.gd, lv: o.lv, pt: o.pt, tr: o.tr }));
         c.send({ t: 'start', resume: true, map: this.map, hash: this.geo.hash, ents: roster, role: e.role, coins: this.coins.map(k => [k.id, k.x, k.z]), rt: this.roundT, gd: this.gunDrop ? [+this.gunDrop.x.toFixed(2), +this.gunDrop.z.toFixed(2)] : null });
       }
       return c;
@@ -126,14 +126,14 @@ class Room {
       let k = 0, nd; do { nd = G.nodes[spawn[(i * 7 + k++) % spawn.length]]; } while (k < 30 && used.some(u => Math.hypot(u.x - nd.x, u.z - nd.z) < 6)); used.push(nd);
       const h = this.clients.get(i);
       this.ents.push({
-        id: i, human: !!h, lv: h ? (h.lv || 1) : 1 + Math.floor(Math.random() * 40), name: h ? h.name : names[i], kd: h ? h.kd : 'k' + Math.floor(Math.random() * 6), gd: h ? h.gd : 'g' + Math.floor(Math.random() * 6),
+        id: i, human: !!h, pt: h ? (h.pt || 'p0') : 'p0', tr: h ? (h.tr || 't0') : 't0', lv: h ? (h.lv || 1) : 1 + Math.floor(Math.random() * 40), name: h ? h.name : names[i], kd: h ? h.kd : 'k' + Math.floor(Math.random() * 6), gd: h ? h.gd : 'g' + Math.floor(Math.random() * 6),
         role: roles[i], alive: true, x: nd.x, y: 0, z: nd.z, face: rnd(0, 6.28), hasGun: roles[i] === 'sheriff', coins: 0, curSpeed: 0,
         cdAtk: 0, cdThrow: 0, cdShoot: 0, cdPow: 0, knifeOutT: 0, gunOutT: 0, ghostT: 0, boostT: 0, scanT: 0, bloodT: 0, em: '', emT: 0,
         bot: h ? null : this.newBot(), fix: null, px: nd.x, pz: nd.z, lastIn: Date.now(), killer: -1
       });
     }
     for (let i = 0; i < 42; i++) this.spawnCoin();
-    const roster = this.ents.map(e => ({ id: e.id, name: e.name, x: e.x, z: e.z, kd: e.kd, gd: e.gd, lv: e.lv }));
+    const roster = this.ents.map(e => ({ id: e.id, name: e.name, x: e.x, z: e.z, kd: e.kd, gd: e.gd, lv: e.lv, pt: e.pt, tr: e.tr }));
     for (const c of this.humans()) {
       const e = this.ents[c.id];
       c.send({ t: 'start', map: mapId, hash: G.hash, ents: roster, role: e.role, coins: this.coins.map(k => [k.id, k.x, k.z]), rt: this.roundT });

@@ -833,7 +833,7 @@ function cosIcon(g,it,kind,hx){g.shadowColor=hx(it.c);g.shadowBlur=14;
     if(it.kind==='cat'||it.kind==='dragon'){g.fillStyle=it.kind==='dragon'?'#ff4030':hx(it.c);for(const sx of[-1,1]){g.beginPath();g.moveTo(sx*8,-14);g.lineTo(sx*18,-34);g.lineTo(sx*20,-12);g.fill();}}
     g.shadowBlur=0;g.fillStyle='#111';g.beginPath();g.arc(-8,-2,3.5,0,7);g.arc(8,-2,3.5,0,7);g.fill();if(it.kind==='chick'){g.fillStyle='#ff8a1a';g.beginPath();g.moveTo(-5,6);g.lineTo(5,6);g.lineTo(0,14);g.fill();}}
   else{for(let i=0;i<7;i++){const x=-42+i*14,y=Math.sin(i*1.3)*10;g.globalAlpha=.35+i*.1;g.fillStyle=it.kind==='rainbow'?`hsl(${i*50},100%,60%)`:hx(it.c);g.beginPath();g.arc(x,y,3+i*.8,0,7);g.fill();}g.globalAlpha=1;}}
-let petM=null,petId='',trT=0;const trailP=[];let trGeo=null;
+const trailP=[],remoteC=new Set(),selfC={petM:null,petId:'',trT:0};let trGeo=null;
 function makePet(it){const g=new T.Group(),M=(c,e,tr)=>new T.MeshLambertMaterial({color:c,emissive:e||0,transparent:!!tr,opacity:tr?.72:1}),add=(m,x,y,z)=>{m.position.set(x,y,z);g.add(m);return m;};
   const dark=new T.MeshBasicMaterial({color:0x111111});
   if(it.kind==='robot'){add(new T.Mesh(new T.BoxGeometry(.42,.38,.38),M(it.c,it.e)),0,.34,0);add(new T.Mesh(new T.CylinderGeometry(.015,.015,.2,5),M(0xcccccc)),0,.62,0);add(new T.Mesh(new T.SphereGeometry(.05,6,6),M(0xff3030,0x802020)),0,.74,0);}
@@ -843,18 +843,24 @@ function makePet(it){const g=new T.Group(),M=(c,e,tr)=>new T.MeshLambertMaterial
     if(it.kind==='dragon'){add(new T.Mesh(new T.ConeGeometry(.05,.16,4),M(0xff4030,0x400000)),sx*.1,.6,0);const w=add(new T.Mesh(new T.BoxGeometry(.3,.04,.2),M(0x1e9a48)),sx*.3,.42,-.12);w.rotation.z=sx*.5;}}
   if(it.kind==='chick')add(new T.Mesh(new T.ConeGeometry(.06,.14,4),M(0xff8a1a)),0,.32,.28).rotation.x=Math.PI/2;
   g.scale.set(1.1,1.1,1.1);return g;}
-function cosUpdate(dt,now){const show=player&&player.alive&&(state==='play'||state==='reveal'||state==='end');
-  const pit=PETS.find(x=>x.id===save.eq.p)||PETS[0],tit=TRAILS.find(x=>x.id===save.eq.t)||TRAILS[0];
-  if(petId!==pit.id){if(petM){scene.remove(petM);petM=null;}petId=pit.id;if(pit.kind!=='none'){petM=makePet(pit);petM.userData.snap=1;scene.add(petM);}}
-  if(petM){petM.visible=!!show;if(show){const f=player.face,tx=player.x-Math.sin(f)*1.5+Math.cos(f)*.9,tz=player.z-Math.cos(f)*1.5-Math.sin(f)*.9;
-    if(petM.userData.snap||Math.hypot(petM.position.x-tx,petM.position.z-tz)>7){petM.position.set(tx,0,tz);petM.userData.snap=0;}
-    const k=Math.min(1,dt*4.5),ox=petM.position.x,oz=petM.position.z;petM.position.x+=(tx-ox)*k;petM.position.z+=(tz-oz)*k;
-    const mv=Math.hypot(petM.position.x-ox,petM.position.z-oz)/Math.max(dt,.001);
-    petM.position.y=(player.y||0)+(pit.kind==='ghost'?.35+Math.sin(now*2.2)*.12:Math.abs(Math.sin(now*9))*Math.min(.14,mv*.03));
-    petM.rotation.y=Math.atan2(player.x-petM.position.x,player.z-petM.position.z);}}
+function cosOne(h,en,pit,tit,show,dt,now){
+  if(h.petId!==pit.id){if(h.petM){scene.remove(h.petM);h.petM=null;}h.petId=pit.id;if(pit.kind!=='none'){h.petM=makePet(pit);h.petM.userData.snap=1;scene.add(h.petM);}}
+  const sp=h.lx===undefined?0:Math.hypot(en.x-h.lx,en.z-h.lz)/Math.max(dt,.001);h.lx=en.x;h.lz=en.z;
+  const pm=h.petM;
+  if(pm){pm.visible=!!show;if(show){const f=en.face,tx=en.x-Math.sin(f)*1.5+Math.cos(f)*.9,tz=en.z-Math.cos(f)*1.5-Math.sin(f)*.9;
+    if(pm.userData.snap||Math.hypot(pm.position.x-tx,pm.position.z-tz)>7){pm.position.set(tx,0,tz);pm.userData.snap=0;}
+    const k=Math.min(1,dt*4.5),ox=pm.position.x,oz=pm.position.z;pm.position.x+=(tx-ox)*k;pm.position.z+=(tz-oz)*k;
+    const mv=Math.hypot(pm.position.x-ox,pm.position.z-oz)/Math.max(dt,.001);
+    pm.position.y=(en.y||0)+(pit.kind==='ghost'?.35+Math.sin(now*2.2)*.12:Math.abs(Math.sin(now*9))*Math.min(.14,mv*.03));
+    pm.rotation.y=Math.atan2(en.x-pm.position.x,en.z-pm.position.z);}}
   if(!trGeo)trGeo=new T.SphereGeometry(.09,6,6);
-  if(show&&tit.kind!=='none'&&player.curSpeed>1){trT-=dt;if(trT<=0){trT=.045;if(trailP.length<70){const m=new T.Mesh(trGeo,new T.MeshBasicMaterial({color:tit.c,transparent:true,opacity:.9,fog:false}));
-    m.position.set(player.x+(Math.random()-.5)*.35,(player.y||0)+.15+Math.random()*.5,player.z+(Math.random()-.5)*.35);scene.add(m);trailP.push({m,t:0,life:tit.kind==='smoke'?1.1:.7,k:tit.kind,h:Math.random()});}}}
+  if(show&&tit.kind!=='none'&&sp>1){h.trT-=dt;if(h.trT<=0){h.trT=.05;if(trailP.length<140){const m=new T.Mesh(trGeo,new T.MeshBasicMaterial({color:tit.c,transparent:true,opacity:.9,fog:false}));
+    m.position.set(en.x+(Math.random()-.5)*.35,(en.y||0)+.15+Math.random()*.5,en.z+(Math.random()-.5)*.35);scene.add(m);trailP.push({m,t:0,life:tit.kind==='smoke'?1.1:.7,k:tit.kind,h:Math.random()});}}}}
+function cosUpdate(dt,now){const show=player&&player.alive&&(state==='play'||state==='reveal'||state==='end');
+  cosOne(selfC,player,PETS.find(x=>x.id===save.eq.p)||PETS[0],TRAILS.find(x=>x.id===save.eq.t)||TRAILS[0],show,dt,now);
+  if(NET){for(const en of ents){if(en.isPlayer||(!en.pt&&!en.tr))continue;const h=en._c||(en._c={petM:null,petId:'',trT:0});remoteC.add(en);
+      cosOne(h,en,PETS.find(x=>x.id===en.pt)||PETS[0],TRAILS.find(x=>x.id===en.tr)||TRAILS[0],en.alive&&(state==='play'||state==='reveal'||state==='end'),dt,now);}
+    for(const en of remoteC)if(!ents.includes(en)){if(en._c.petM)scene.remove(en._c.petM);remoteC.delete(en);}}
   for(let i=trailP.length-1;i>=0;i--){const p=trailP[i];p.t+=dt;const u=p.t/p.life;if(u>=1){scene.remove(p.m);p.m.material.dispose();trailP.splice(i,1);continue;}
     p.m.material.opacity=.9*(1-u);{const q=p.k==='smoke'?1+u*2.2:p.k==='heart'?1.3-u*.5:1-u*.6;p.m.scale.set(q,q,q);}
     if(p.k==='fire'||p.k==='spark'||p.k==='heart')p.m.position.y+=dt*.9;
@@ -953,7 +959,7 @@ async function netJoin(code){
   }
   if(!target||target.includes('YOUR-APP')){clearInterval(connTick);netStatus('No server set yet. See the README (docs/config.js).');return;}
   lastTarget=target;
-  joinBase={t:'join',room:code||null,name,kd:save.eq.k,gd:save.eq.g,lv:lvInfo(save.xpo).L,open:$('oopen')?$('oopen').checked:true};
+  joinBase={t:'join',room:code||null,name,kd:save.eq.k,gd:save.eq.g,pt:save.eq.p,tr:save.eq.t,lv:lvInfo(save.xpo).L,open:$('oopen')?$('oopen').checked:true};
   connectWS(target,true);
 }
 function showLobby(){for(const id of['menu','online','end','shop','vote','reveal'])$(id).style.display='none';$('hud').style.display='none';$('lobby').style.display='flex';state='menu';renderLobby();musStart();}
@@ -969,7 +975,7 @@ function netMsg(m){switch(m.t){
   case'end':netEnd(m);break;
   case'err':if(reconnecting||resumeWait){location.reload();return;}netStatus(m.msg);if(state!=='menu'){addFeed(m.msg);}break;}}
 function netEnt(info){const i=info.id;const e={id:info.id,name:info.name,isPlayer:info.id===myId,role:'innocent',alive:true,x:info.x,z:info.z,y:0,vy:0,face:rnd(0,6.28),phase:0,curSpeed:0,hasGun:false,coins:0,cdAtk:0,cdThrow:0,cdShoot:0,knifeOutT:0,gunOutT:0,attackAnim:0,
-    kd:(info.kd&&info.kd[0]==='k'&&byId(info.kd))||KNIVES[0],gd:(info.gd&&info.gd[0]==='g'&&byId(info.gd))||GUNS[0],emote:null,cdPow:0,ghostT:0,boostT:0,scanT:0,bloodT:0,bot:{route:[],goal:null,reroute:0,idle:0,react:0,lx:0,lz:0,chk:0,mode:''},net:{tx:info.x,ty:0,tz:info.z,tf:0}};
+    kd:(info.kd&&info.kd[0]==='k'&&byId(info.kd))||KNIVES[0],gd:(info.gd&&info.gd[0]==='g'&&byId(info.gd))||GUNS[0],pt:info.pt,tr:info.tr,emote:null,cdPow:0,ghostT:0,boostT:0,scanT:0,bloodT:0,bot:{route:[],goal:null,reroute:0,idle:0,react:0,lx:0,lz:0,chk:0,mode:''},net:{tx:info.x,ty:0,tz:info.z,tf:0}};
   e.g=makeChar(SHIRTS[i%8],SKINS[i%SKINS.length],pick([0x1a1410,0x3b2a1a,0x6b4a22,0xb08a3c,0x222222]),info.lv?`[${info.lv}] ${e.name}`:e.name,e.isPlayer,e.kd,e.gd);e.scanS=scanSprite();e.g.add(e.scanS);return e;}
 function mkCoin(id,x,z){const g=new T.Group(),m=new T.Mesh(new T.CylinderGeometry(.34,.34,.07,28),new T.MeshStandardMaterial({color:0xffc83d,metalness:.6,roughness:.3,emissive:0x6a4300,emissiveIntensity:.8}));m.rotation.z=Math.PI/2;m.castShadow=true;g.add(m);g.position.set(x,1,z);scene.add(g);coins.push({m:g,x,z,t:Math.random()*6,id});}
 function startOnlineRound(m){
