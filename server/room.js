@@ -85,6 +85,11 @@ class Room {
       case 'vote': if (this.phase === 'vote' && !this.voteWin && Number.isInteger(m.m) && m.m >= 0 && m.m < MAPS.length) this.votes.set(c.id, m.m); break;
       case 'in': if (this.phase === 'play') this.onInput(c, m); break;
       case 'act': if (this.phase === 'play') this.onAct(c, m); break;
+      case 'chat': {   // quick chat: fixed phrases only, living players only, rate limited
+        const e = this.ents[c.id], now = Date.now();
+        if (this.phase === 'play' && e && e.alive && !this.over && Number.isInteger(m.i) && m.i >= 0 && m.i < 8 && now - (c.chatAt || 0) > 1500) { c.chatAt = now; this.push({ k: 'chat', i: c.id, p: m.i }); }
+        break;
+      }
     }
   }
 

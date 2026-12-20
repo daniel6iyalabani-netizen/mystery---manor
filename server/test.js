@@ -68,4 +68,13 @@ for (const mapIdx of [0, 1, 2, 3, 4]) {
 {
   const r = new Room('TEST', () => {}); clearInterval(r.timer); const a = mk('A'), b = mk('B'); r.join(a); r.join(b); r.leave(a); assert(r.hostId === 1, 'host migrates'); console.log('host migration ok');
 }
+// quick chat: valid phrase accepted, rate limited, bad index and dead players ignored
+{
+  const r = new Room('TEST', () => {}); clearInterval(r.timer); const a = mk('A'); r.join(a); r.onMsg(a, { t: 'start' }); r.botVotes = []; r.onMsg(a, { t: 'vote', m: 0 }); freezeStart(r); adv(r, 4.5);
+  r.ev = []; r.onMsg(a, { t: 'chat', i: 2 }); assert(r.ev.some(x => x.k === 'chat' && x.p === 2 && x.i === a.id), 'chat accepted');
+  r.ev = []; r.onMsg(a, { t: 'chat', i: 3 }); assert(!r.ev.some(x => x.k === 'chat'), 'chat rate limited');
+  a.chatAt = 0; r.ev = []; r.onMsg(a, { t: 'chat', i: 99 }); r.onMsg(a, { t: 'chat', i: 'x' }); assert(!r.ev.some(x => x.k === 'chat'), 'bad chat index ignored');
+  r.ents[a.id].alive = false; a.chatAt = 0; r.ev = []; r.onMsg(a, { t: 'chat', i: 1 }); assert(!r.ev.some(x => x.k === 'chat'), 'dead players cannot chat');
+  console.log('chat ok');
+}
 console.log('ALL TESTS PASSED'); process.exit(0);
