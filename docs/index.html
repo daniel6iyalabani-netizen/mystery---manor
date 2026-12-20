@@ -236,6 +236,7 @@ function ambStart(id){ambStop();if(!A())return;try{
   if(id==='manor'){drone(55,'sine',.05);drone(82.4,'sine',.03);loopNoise('lowpass',300,.5,.05,.12,.03);}
   else if(id==='station'){drone(60,'sawtooth',.012);drone(120,'sine',.03);loopNoise('bandpass',900,1,.012,.2,.006);}
   else if(id==='mall'){loopNoise('bandpass',500,.6,.03,.3,.01);}
+  else if(id==='snow'){loopNoise('bandpass',700,.7,.04,.25,.012);drone(196,'sine',.008);}
   else if(id==='forest'){loopNoise('lowpass',420,.5,.06,.1,.03);}
   else{loopNoise('bandpass',600,.8,.05,.08,.03);}
   ambTimer=setInterval(()=>{const r=Math.random();
@@ -345,6 +346,38 @@ function nearestNode(x,z){const c=[];for(let i=0;i<NODES.length;i++){const d=Mat
   for(let k=0;k<Math.min(c.length,10);k++){const nd=NODES[c[k][1]];if(segHit(x,z,nd.x,nd.z,false,.35)>=1)return c[k][1];}
   let best=0,bd=1e9;for(let i=0;i<NODES.length;i++){const d=Math.hypot(NODES[i].x-x,NODES[i].z-z);if(d<bd){bd=d;best=i;}}return best;}
 function bfs(a,b){if(a===b)return[a];const prev=new Int32Array(NODES.length).fill(-1);prev[a]=a;const q=[a];let h=0;while(h<q.length){const u=q[h++];if(u===b)break;for(const v of NODES[u].n)if(prev[v]<0){prev[v]=u;q.push(v);}}if(prev[b]<0)return[b];const out=[];let c=b;while(c!==a){out.push(c);c=prev[c];}out.push(a);return out.reverse();}
+
+function buildVillage(){
+  floor.material=stdMat({color:0xeaf0f8,roughness:1});const plk=texMat(plankTex('#7a5232')),snowM=stdMat({color:0xf4f8ff,roughness:.9}),roofM=stdMat({color:0xe9eff8,roughness:.95});wallMat=plk;
+  const bld=(cx,cz,w,d,side,name,fg)=>{const o={mat:plk,h:5,gw:5,dh:3.4,th:.7},L=cx-w/2,R=cx+w/2,N=cz-d/2,S=cz+d/2;
+    wall('x',L,N,S,[],o);wall('x',R,N,S,[],o);wall('z',N,L,R,side==='-z'?[cx]:[],o);wall('z',S,L,R,side==='+z'?[cx]:[],o);
+    roofSlab(L-.6,N-.6,R+.6,S+.6,5,roofM);lamp(cx,4,cz,0xffb860,1,18);
+    const fz=side==='+z'?S+.5:N-.5;signPlane(cx+(w>15?4.5:3.5),4.3,fz+(side==='+z'?.1:-.1),side==='+z'?0:Math.PI,name,'#2a1a14',fg,false,4.2,1);
+    table(cx-w/4,cz-d/4,2.6,1.4);table(cx+w/4,cz-d/4,2.6,1.4);crates(cx-w/2+2,cz+(side==='+z'?-d/2+2:d/2-2));};
+  bld(-27,-22,15,14,'+z','COCOA BAR','#ffb27a');bld(-2,-22,17,14,'+z','TOY SHOP','#ff6a6a');bld(24,-22,15,14,'+z','BAKERY','#ffe27a');
+  bld(-24,22,16,14,'-z','INN','#9be37a');bld(2,22,14,14,'-z','GIFTS','#7ad0ff');bld(28,22,14,14,'-z','CHAPEL','#f2e8ff');
+  const grn=stdMat({color:0x1f6a3a,roughness:.9}),dgrn=stdMat({color:0x14502c,roughness:.9});
+  const tree=new T.Group();for(let i=0;i<4;i++){const c=new T.Mesh(new T.ConeGeometry(3.6-i*.75,2.8,12),i%2?grn:dgrn);c.position.y=2.2+i*1.9;c.castShadow=true;tree.add(c);const s=new T.Mesh(new T.ConeGeometry(2.4-i*.5,.9,12),snowM);s.position.y=3+i*1.9;tree.add(s);}
+  const trunk=new T.Mesh(new T.CylinderGeometry(.5,.6,2,8),woodMat);trunk.position.y=1;tree.add(trunk);
+  const star=new T.Mesh(new T.OctahedronGeometry(.55,0),new T.MeshBasicMaterial({color:0xffd23f}));star.position.y=10.6;tree.add(star);tree.position.set(0,0,0);W(tree);col(0,0,3,3,true);
+  const bulbs=[0xff4040,0xffd23f,0x4da3ff,0x6aff8a];for(let i=0;i<26;i++){const a=i*2.4,lv=i%4,r=3.2-lv*.75-.2,b=new T.Mesh(new T.SphereGeometry(.17,8,6),new T.MeshBasicMaterial({color:bulbs[i%4]}));b.position.set(Math.cos(a)*r,2.2+lv*1.9+.2,Math.sin(a)*r);W(b);}
+  lamp(0,6,0,0xffe2a0,1.4,28);
+  const gift=(x,z,c,r)=>{box(x,z,1.3,1.3,1.1,stdMat({color:c,roughness:.6}));const rb=new T.Mesh(new T.BoxGeometry(1.36,.18,.3),stdMat({color:r,roughness:.5}));rb.position.set(x,1.1,z);W(rb);};
+  gift(3,2,0xd83a3a,0xffd23f);gift(-3.5,1.5,0x3a7ad8,0xffffff);gift(2,-3.8,0x3ab86a,0xff5a5a);gift(-2,-3,0xb050e0,0xffd23f);gift(4.5,-1,0xffa030,0x2a8a4a);
+  const ice=new T.Mesh(new T.CylinderGeometry(5.5,5.5,.06,28),stdMat({color:0x9fd6f0,roughness:.12,metalness:.1}));ice.position.set(-15,.03,3);ice.receiveShadow=true;W(ice);
+  const snowman=(x,z)=>{const g=new T.Group();[[.9,.9],[.65,2.0],[.45,2.85]].forEach(([r,y])=>{const s=new T.Mesh(new T.SphereGeometry(r,14,10),snowM);s.position.y=y;s.castShadow=true;g.add(s);});
+    const cr=new T.Mesh(new T.ConeGeometry(.08,.5,6),stdMat({color:0xff8a1a}));cr.rotation.x=Math.PI/2;cr.position.set(0,2.85,.55);g.add(cr);
+    const hat=new T.Mesh(new T.CylinderGeometry(.3,.38,.5,10),stdMat({color:0x1a1a1a}));hat.position.y=3.5;g.add(hat);
+    for(const sx of[-1,1]){const e=new T.Mesh(new T.SphereGeometry(.06,6,6),stdMat({color:0x111111}));e.position.set(sx*.15,2.95,.4);g.add(e);}
+    g.position.set(x,0,z);W(g);col(x,z,1.8,1.8);};
+  for(const[x,z]of[[10,3],[-9,-9],[14,10],[-33,3]])snowman(x,z);
+  for(let i=0;i<30;i++){const x=rnd(-37,37),z=pick([rnd(-39,-31),rnd(31,39)]);if(blocked(x,z,2.5))continue;const h=rnd(4,6.5),g=new T.Group();
+    const a=new T.Mesh(new T.ConeGeometry(1.7,h,9),i%2?grn:dgrn);a.position.y=h/2+.8;a.castShadow=true;g.add(a);const s=new T.Mesh(new T.ConeGeometry(1.1,h*.35,9),snowM);s.position.y=h*.8+.8;g.add(s);
+    const t=new T.Mesh(new T.CylinderGeometry(.25,.3,1,6),woodMat);t.position.y=.5;g.add(t);g.position.set(x,0,z);W(g);col(x,z,1,1,true);}
+  for(let i=0;i<14;i++){const x=rnd(-36,36),z=rnd(-36,36);if(blocked(x,z,2)||Math.hypot(x+15,z-3)<7)continue;const s=rnd(.8,1.6),m=new T.Mesh(new T.SphereGeometry(1,10,8),snowM);m.scale.set(s*1.3,s*.6,s);m.position.set(x,s*.3,z);m.castShadow=true;W(m);col(x,z,s*2,s*1.7);}
+  for(let i=0;i<16;i++){const a=i/16*6.28,r=100+rnd(-10,10),h=rnd(28,50),m=new T.Mesh(new T.ConeGeometry(rnd(22,34),h,6),stdMat({color:0xdfe8f4,roughness:1}));m.position.set(Math.cos(a)*r,h/2-2,Math.sin(a)*r);W(m);}
+  for(let x=-36;x<=36;x+=6){for(const z of[-9,9]){const p=new T.Mesh(new T.BoxGeometry(.2,1.1,.2),woodMat);p.position.set(x,.55,z);p.castShadow=true;W(p);}}
+}
 
 /* ================= MAPS ================= */
 function outer(mat){wall('x',-40,-40.5,40.5,[],{mat});wall('x',40,-40.5,40.5,[],{mat});wall('z',-40,-39.5,39.5,[],{mat});wall('z',40,-39.5,39.5,[],{mat});}
@@ -470,7 +503,8 @@ const MAPS=[
  {id:'station',name:'Orbital Station',tag:'INDOOR',desc:'Sci-fi ring corridors around a glowing reactor and cargo bays.',build:buildStation,c:['#14384a','#060e14'],env:{bg:0x05070a,fog:[0x0a1018,.012],hemi:[0x4a6a8a,0x101820,.5],sun:[0x9db4ff,.1,[35,70,25]],exp:1.3,ground:0x0a0f14,stars:true}},
  {id:'mall',name:'Neon Mall',tag:'INDOOR',desc:'A bright pastel atrium ringed by twelve neon shops and a fountain.',build:buildMall,c:['#5a2a6a','#1a0c24'],env:{bg:0x0a0a12,fog:[0x1a1a28,.006],hemi:[0xc8d0ff,0x665566,1.0],sun:[0xffffff,.1,[35,70,25]],exp:1.35,ground:0x14141c,stars:false}},
  {id:'forest',name:'Whisper Woods',tag:'OUTDOOR',desc:'Moonlit forest with a campfire, lake, fireflies and three cabins.',build:buildForest,c:['#173a24','#050d09'],env:{bg:0x050b14,fog:[0x0a1418,.02],hemi:[0x4a6a9a,0x14201a,.7],sun:[0x8fa8ff,.9,[35,70,25]],exp:1.25,ground:0x0f1d12,stars:true}},
- {id:'town',name:'Dusty Gulch',tag:'OUTDOOR',desc:'Sun-baked frontier town. Duck into the saloon or crouch behind a wagon.',build:buildTown,c:['#c98a4a','#4a2a14'],env:{bg:0x8ec5ff,fog:[0xdac9a8,.007],hemi:[0xbfd8ff,0x8a7a55,.95],sun:[0xfff0d0,2.1,[50,80,30]],exp:1.0,ground:0xc9a56a,stars:false}}
+ {id:'town',name:'Dusty Gulch',tag:'OUTDOOR',desc:'Sun-baked frontier town. Duck into the saloon or crouch behind a wagon.',build:buildTown,c:['#c98a4a','#4a2a14'],env:{bg:0x8ec5ff,fog:[0xdac9a8,.007],hemi:[0xbfd8ff,0x8a7a55,.95],sun:[0xfff0d0,2.1,[50,80,30]],exp:1.0,ground:0xc9a56a,stars:false}},
+ {id:'snow',name:'Frosty Village',tag:'OUTDOOR',desc:'Snowy Christmas village with a giant glowing tree, frozen pond and cosy shops.',build:buildVillage,c:['#9fc4e8','#1a2a44'],env:{bg:0xbfd4ea,fog:[0xdfe8f2,.009],hemi:[0xdfeaff,0x8fa0b8,1.0],sun:[0xfff6e0,1.7,[50,80,30]],exp:1.05,ground:0xeaf0f8,stars:false}}
 ];
 function buildMap(m){
   if(world){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
@@ -485,14 +519,18 @@ const KNIVES=[
  {id:'k2',name:'Candy Cane',price:900,type:'cane',blade:0xff3040,emi:0x300000},
  {id:'k3',name:'Neon Katana',price:3000,type:'katana',blade:0x40f0ff,emi:0x20a0b0,handle:0x101820,glow:0x40f0ff,len:.95},
  {id:'k4',name:'Void Blade',price:8000,type:'knife',blade:0x6020b0,emi:0x4010a0,handle:0x0a0010,glow:0xaa55ff,len:.7},
- {id:'k5',name:'Golden Dagger',price:20000,type:'dagger',blade:0xffc83d,emi:0x7a5200,handle:0x4a2a00,glow:0xffc83d,len:.38}];
+ {id:'k5',name:'Golden Dagger',price:20000,type:'dagger',blade:0xffc83d,emi:0x7a5200,handle:0x4a2a00,glow:0xffc83d,len:.38},
+ {id:'k6',name:'Frost Shard',price:12000,type:'knife',blade:0x9fe8ff,emi:0x3070a0,handle:0x1a3050,glow:0x9fe8ff,len:.6},
+ {id:'k7',name:'Inferno Katana',price:35000,type:'katana',blade:0xff5a1a,emi:0xb02a00,handle:0x201008,glow:0xff7a30,len:1}];
 const GUNS=[
  {id:'g0',name:'Revolver',price:0,type:'revolver',body:0x2a2a2e,emi:0,tracer:0xffe9a0},
  {id:'g1',name:'Silver Luger',price:400,type:'luger',body:0xc8ccd4,emi:0,tracer:0xffffff},
  {id:'g2',name:'Flintlock',price:1200,type:'flint',body:0x5a3820,emi:0,tracer:0xffc070},
  {id:'g3',name:'Laser Pistol',price:3500,type:'laser',body:0x2a3a4a,emi:0x20a0c0,tracer:0x40d0ff},
  {id:'g4',name:'Plasma Blaster',price:9000,type:'plasma',body:0x1a3a22,emi:0x22cc55,tracer:0x55ff77},
- {id:'g5',name:'Golden Eagle',price:22000,type:'eagle',body:0xffc83d,emi:0x6a4a00,tracer:0xffd86a}];
+ {id:'g5',name:'Golden Eagle',price:22000,type:'eagle',body:0xffc83d,emi:0x6a4a00,tracer:0xffd86a},
+ {id:'g6',name:'Frost Pistol',price:14000,type:'laser',body:0x9fd8f0,emi:0x3070a0,tracer:0xaaf0ff},
+ {id:'g7',name:'Inferno Cannon',price:40000,type:'plasma',body:0x4a1208,emi:0xff4a10,tracer:0xff7a30}];
 const EMOTES=[
  {id:'m0',name:'Wave',price:0,dur:2.4},{id:'m1',name:'Sit',price:500,dur:0},{id:'m2',name:'Salute',price:700,dur:2},{id:'m3',name:'Dance',price:1500,dur:5},
  {id:'m4',name:'Spin',price:2500,dur:1.6},{id:'m5',name:'Robot',price:6000,dur:5},{id:'m6',name:'Backflip',price:10000,dur:1.1},{id:'m7',name:'Victory',price:18000,dur:3}];

@@ -5,7 +5,7 @@ const THREE=new Proxy({},{get:(t,k)=>k==='Vector3'?V3:k==='WebGLRenderer'?functi
 const els={};const el=()=>{const o=mockObj();return o};
 global.THREE=THREE;
 global.document={getElementById:id=>els[id]||(els[id]=Object.assign(mockObj(),{})),createElement:()=>{const o=mockObj();o.getContext=()=>({getImageData:()=>({data:[]}),putImageData(){},fillRect(){},strokeRect(){},createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),beginPath(){},arc(){},fill(){},stroke(){},moveTo(){},lineTo(){},bezierCurveTo(){},fillText(){},save(){},restore(){},translate(){},rotate(){},closePath(){}});return o},body:{prepend(){}},addEventListener(){},exitPointerLock(){},pointerLockElement:null};
-global.document.body={prepend(){}};
+global.document.body={prepend(){},appendChild(){},classList:{add(){},remove(){},toggle(){},contains(){return false}}};global.matchMedia=()=>({matches:false,addEventListener(){}});global.location={reload(){},href:'',search:'',hostname:'localhost',protocol:'http:'};global.sessionStorage={getItem(){return null},setItem(){}};global.setInterval=()=>0;
 global.addEventListener=()=>{};global.innerWidth=1280;global.innerHeight=720;global.devicePixelRatio=1;
 let raf=null;global.requestAnimationFrame=f=>{raf=f};
 global.performance={now:()=>Date.now()};

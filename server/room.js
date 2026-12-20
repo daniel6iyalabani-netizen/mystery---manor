@@ -1,7 +1,7 @@
 'use strict';
 const { Geo, clamp, WH } = require('./geometry');
 
-const MAPS = ['manor', 'station', 'mall', 'forest', 'town'];
+const MAPS = ['manor', 'station', 'mall', 'forest', 'town', 'snow'];
 const MAXC = 50, ROUND_T = 180, GRACE = 3.8, VOTE_T = 12, MAX_HUMANS = 10, SEATS = 10;
 const POW = { murderer: 14, sheriff: 30, innocent: 25 };
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -126,7 +126,7 @@ class Room {
       let k = 0, nd; do { nd = G.nodes[spawn[(i * 7 + k++) % spawn.length]]; } while (k < 30 && used.some(u => Math.hypot(u.x - nd.x, u.z - nd.z) < 6)); used.push(nd);
       const h = this.clients.get(i);
       this.ents.push({
-        id: i, human: !!h, pt: h ? (h.pt || 'p0') : 'p0', tr: h ? (h.tr || 't0') : 't0', lv: h ? (h.lv || 1) : 1 + Math.floor(Math.random() * 40), name: h ? h.name : names[i], kd: h ? h.kd : 'k' + Math.floor(Math.random() * 6), gd: h ? h.gd : 'g' + Math.floor(Math.random() * 6),
+        id: i, human: !!h, pt: h ? (h.pt || 'p0') : 'p0', tr: h ? (h.tr || 't0') : 't0', lv: h ? (h.lv || 1) : 1 + Math.floor(Math.random() * 40), name: h ? h.name : names[i], kd: h ? h.kd : 'k' + Math.floor(Math.random() * 8), gd: h ? h.gd : 'g' + Math.floor(Math.random() * 8),
         role: roles[i], alive: true, x: nd.x, y: 0, z: nd.z, face: rnd(0, 6.28), hasGun: roles[i] === 'sheriff', coins: 0, curSpeed: 0,
         cdAtk: 0, cdThrow: 0, cdShoot: 0, cdPow: 0, knifeOutT: 0, gunOutT: 0, ghostT: 0, boostT: 0, scanT: 0, bloodT: 0, em: '', emT: 0,
         bot: h ? null : this.newBot(), fix: null, px: nd.x, pz: nd.z, lastIn: Date.now(), killer: -1
