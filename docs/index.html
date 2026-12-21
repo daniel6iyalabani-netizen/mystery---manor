@@ -21,7 +21,7 @@ canvas{display:block}
 .pill{background:rgba(8,10,18,.68);border:1px solid rgba(255,255,255,.12);padding:8px 16px;border-radius:999px;font-weight:700;letter-spacing:.04em;font-size:15px;backdrop-filter:blur(6px)}
 #feed{position:absolute;top:14px;right:16px;text-align:right;font-size:14px;line-height:1.6;text-shadow:0 1px 3px #000}
 #feed div{background:rgba(8,10,18,.55);display:inline-block;padding:2px 10px;border-radius:8px;margin-bottom:4px}
-#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+#cross{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;border:2px solid rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.4);transition:transform .08s,border-color .08s;pointer-events:none}#cross::after{content:'';position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6)}#cross::before{content:'';position:absolute;left:-9px;right:-9px;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,#fff 0 6px,transparent 6px calc(100% - 6px),#fff calc(100% - 6px));opacity:.85}#cross.hot{border-color:#ff3b3b;transform:scale(.82)}#cross.hot::after{background:#ff3b3b}
 #hint{position:absolute;bottom:92px;width:100%;text-align:center;font-size:15px;opacity:.85;text-shadow:0 1px 4px #000}
 #cds{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:12px}
 .cd{position:relative;width:150px;height:46px;background:rgba(8,10,18,.7);border:1px solid rgba(255,255,255,.15);border-radius:10px;overflow:hidden;display:none}
@@ -912,7 +912,10 @@ function hud(dt){const p=player,al=ents.filter(e=>e.alive).length,m=Math.max(0,M
   if(p.alive){if(p.role==='murderer'){c1.style.display=c2.style.display='block';c1.firstChild.style.width=(p.cdAtk/.9*100)+'%';c1.lastChild.textContent='Stab (LMB)';c2.firstChild.style.width=(p.cdThrow/3.5*100)+'%';c2.lastChild.textContent='Throw (RMB)';}
     else if(p.hasGun){c1.style.display='block';c1.firstChild.style.width=(p.cdShoot/.9*100)+'%';c1.lastChild.textContent='Shoot (LMB)';}}
   const c3=$('cd3');if(p.alive){const P=POW[p.role];c3.style.display='block';c3.firstChild.style.width=(p.cdPow/P.cd*100)+'%';const act=p.ghostT>0||p.scanT>0||p.boostT>0;c3.lastChild.textContent=act?P.name+' ACTIVE':P.name+' (Q)';}else c3.style.display='none';
-  $('cross').style.display=p.alive&&(p.hasGun||p.role==='murderer')?'block':'none';
+  $('cross').style.display=p.alive&&(p.hasGun||p.role==='murderer')?'block':'none';{let hot=false;if(p.alive&&(p.hasGun||p.role==='murderer')){const r=aimRay(),O=r.O,D=r.D,tw=segHit(O.x,O.z,O.x+D.x*60,O.z+D.z*60,true),maxS=60*tw;
+  for(const o of ents){if(o===p||!o.alive||!foe(p,o))continue;if(!(DUEL||p.role==='murderer'||(o.role==='murderer'&&o.knifeOutT>0)))continue;
+    for(const[hy,rr]of[[1.25,.65],[2.0,.38]]){const px=o.x-O.x,py=o.y+hy-O.y,pz=o.z-O.z,q=px*D.x+py*D.y+pz*D.z;if(q<0||q>maxS)continue;const cx=px-D.x*q,cy=py-D.y*q,cz=pz-D.z*q;if(cx*cx+cy*cy+cz*cz<rr*rr){hot=true;break;}}if(hot)break;}}
+  $('cross').classList.toggle('hot',hot);}
   $('hint').textContent=!p.alive?'You are spectating. Click to switch player.':p.coins>=MAXC?'Coin bag full (50). Stay alive!':p.role==='murderer'?'Eliminate everyone before time runs out.':p.role==='sheriff'?'Find the murderer. Shoot only when you are sure.':p.hasGun?'You have the gun. Stop the murderer.':'Collect coins and stay out of sight.';
   for(const f of feed)f.l-=dt;if(feed.length&&feed[0].l<=0){feed=feed.filter(f=>f.l>0);renderFeed();}}
 const clock=new T.Clock();let barsOn=false,hbT=0;
