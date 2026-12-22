@@ -32,7 +32,7 @@ for (const mapIdx of [0, 1, 2, 3, 4]) {
 }
 // anti-cheat: teleport is clamped
 {
-  const r = new Room('TEST', () => {}); clearInterval(r.timer); const c = mk('A'); r.join(c); r.onMsg(c, { t: 'start' }); r.onMsg(c, { t: 'vote', m: 0 }); adv(r, 15); r.ents.forEach(o => { if (o.id) { o.cdAtk = 1e9; o.cdThrow = 1e9; } }); adv(r, 4.5);
+  const r = new Room('TEST', () => {}); clearInterval(r.timer); const c = mk('A'); r.join(c); r.onMsg(c, { t: 'start' }); r.onMsg(c, { t: 'vote', m: 0 }); for (let i = 0; i < 38; i++) { r.ents.forEach(o => { if (o.id) { o.cdAtk = 1e9; o.cdThrow = 1e9; o.cdShoot = 1e9; } }); adv(r, 0.5); }
   const e = r.ents[0]; const x0 = e.x, z0 = e.z; r.onMsg(c, { t: 'in', x: x0, y: 0, z: z0, f: 0 }); T += 50; r.onMsg(c, { t: 'in', x: x0 + 30, y: 0, z: z0, f: 0 });
   assert(Math.hypot(e.x - x0, e.z - z0) < 3, 'teleport clamped, moved ' + Math.hypot(e.x - x0, e.z - z0));
   adv(r, 0.1); assert(c.msgs.some(m => m.t === 's' && m.me.fix), 'fix sent');
