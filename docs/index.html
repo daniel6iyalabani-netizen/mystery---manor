@@ -120,6 +120,7 @@ body.touch #fsMenu{display:inline-block}
  .overlay button{padding:8px 16px;margin:3px}
  .mc{transform:none}
 }
+#gfxBtn{position:fixed;left:60px;top:10px;z-index:60;height:42px;border-radius:21px;border:2px solid rgba(255,255,255,.45);background:rgba(20,24,40,.7);color:#fff;font-size:13px;font-weight:700;padding:0 14px;margin:0;cursor:pointer;box-shadow:none;touch-action:manipulation;letter-spacing:.5px}
 #sndBtn{position:fixed;left:10px;top:10px;z-index:60;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(20,24,40,.7);color:#fff;font-size:20px;padding:0;margin:0;cursor:pointer;box-shadow:none;touch-action:manipulation}
 body.touch #tEmo{top:60px}
 .overlay{touch-action:pan-y;-webkit-overflow-scrolling:touch}
@@ -146,7 +147,7 @@ body.touch #lvl{margin:2px auto}body.touch #achLink,body.touch #dcLink,body.touc
 </style>
 <div id="vig"></div>
 <div id="bars"><i></i><i></i></div><div id="cap"><h2 id="cap1"></h2><p id="cap2"></p></div>
-<button id="sndBtn" title="Sound on/off (M)">&#128266;</button>
+<button id="sndBtn" title="Sound on/off (M)">&#128266;</button><button id="gfxBtn" title="Graphics quality">&#9881; AUTO</button>
 <div id="errb" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:300;background:#a00;color:#fff;font:12px monospace;padding:4px 8px;pointer-events:none"></div>
 <div id="tc"><div id="lz"></div><div id="jz"></div><div id="joy"><i id="knob"></i></div>
   <div id="tb"><button id="tPrim">STAB</button><button id="tSec">THROW</button><button id="tPow">POWER</button><button id="tJump">JUMP</button></div>
@@ -694,6 +695,7 @@ function endRound(w,why){state='end';const m=ents.find(e=>e.role==='murderer'),s
   $('etitle').textContent=won?'VICTORY':'DEFEAT';$('etitle').style.color=won?'var(--green)':'var(--red)';
   $('esub').textContent=DUEL?((w==='murderer'?'The murderers win. ':'The sheriffs win. ')+why):((w==='murderer'?'The murderer wins. ':'The innocents win. ')+why);
   $('edetail').innerHTML=`Murderer: <b style="color:var(--red)">${m.name}</b> &nbsp; Sheriff: <b style="color:var(--blue)">${s.name}</b><br>Earned <b style="color:var(--gold)">+${gain} coins</b> (${player.coins} collected + ${bonus} bonus). Total: <b style="color:var(--gold)">${save.bank}</b><br><b style="color:#7ad0ff">+${xpGain} XP</b> &middot; ${on?'Online':'Solo'} level ${lv1}${lv1>lv0?` <b style="color:#ffd23f">LEVEL UP! (+${lv1-lv0})</b>`:''}${lvBonus?` &middot; Level bonus +${lvBonus} coins`:''}${stkB?`<br>&#128293; Win streak ${save.streak}: <b style="color:var(--gold)">+${stkB} coins</b>`:''}`;
+  if(!DUEL){const top=ents.reduce((a,b)=>(b.coins||0)>(a.coins||0)?b:a,ents[0]),al=ents.filter(e=>e.alive).length;$('edetail').innerHTML+=`<br>Survivors: <b>${al}/${ents.length}</b>`+(top&&top.coins>0?` &middot; Most coins: <b>${top.name}</b> (${top.coins})`:'');}
   if(DUEL)$('edetail').innerHTML=$('edetail').innerHTML.replace(/^.*?<br>/,`${DUEL.n}v${DUEL.n} Duel<br>`);cutEnd(w,m);sting(won?'win':'lose');}
 
 /* combat */
@@ -969,9 +971,19 @@ function cosUpdate(dt,now){const show=player&&player.alive&&(state==='play'||sta
     p.m.material.opacity=.9*(1-u);{const q=p.k==='smoke'?1+u*2.2:p.k==='heart'?1.3-u*.5:1-u*.6;p.m.scale.set(q,q,q);}
     if(p.k==='fire'||p.k==='spark'||p.k==='heart')p.m.position.y+=dt*.9;
     if(p.k==='fire')p.m.material.color.setHSL(.02+.1*(1-u),1,.5);if(p.k==='rainbow')p.m.material.color.setHSL((p.h+now*.5)%1,1,.55);}}
-let lastT=0,fAcc=0,fN=0,qLvl=0;
+let lastT=0,fAcc=0,fN=0,qLvl=0,gfx='auto';try{gfx=localStorage.getItem('mm_gfx')||'auto';}catch(e){}
+if(!{auto:1,high:1,med:1,low:1}[gfx])gfx='auto';
+const GFXN={auto:'AUTO',high:'HIGH',med:'MEDIUM',low:'LOW'};
+function applyGfx(){const dpr=devicePixelRatio||1;
+  if(gfx==='high'){renderer.setPixelRatio(Math.min(dpr,2));sun.castShadow=true;}
+  else if(gfx==='med'){renderer.setPixelRatio(1);sun.castShadow=true;}
+  else if(gfx==='low'){renderer.setPixelRatio(1);sun.castShadow=false;}
+  else{qLvl=0;renderer.setPixelRatio(Math.min(dpr,1.5));sun.castShadow=true;}
+  renderer.setSize(innerWidth,innerHeight);const b=document.getElementById('gfxBtn');if(b)b.textContent='\u2699 '+GFXN[gfx];}
+applyGfx();
+{const gb=document.getElementById('gfxBtn');if(gb)gb.onclick=()=>{A();gfx=({auto:'high',high:'med',med:'low',low:'auto'})[gfx];try{localStorage.setItem('mm_gfx',gfx);}catch(e){}applyGfx();addFeed('Graphics: '+GFXN[gfx]);};}
 function lowerQuality(){qLvl++;if(qLvl===1){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);}else{sun.castShadow=false;}addFeed('Graphics lowered for smoother play');}
-function loop(){requestAnimationFrame(loop);const nowMs=performance.now(),raw=lastT?nowMs-lastT:16;lastT=nowMs;if(state==='play'&&!cut&&raw<250){fAcc+=raw;fN++;if(fN>=90){const avg=fAcc/fN;fAcc=0;fN=0;if(avg>26&&qLvl<2)lowerQuality();}}
+function loop(){requestAnimationFrame(loop);const nowMs=performance.now(),raw=lastT?nowMs-lastT:16;lastT=nowMs;if(state==='play'&&!cut&&raw<250){fAcc+=raw;fN++;if(fN>=90){const avg=fAcc/fN;fAcc=0;fN=0;if(gfx==='auto'&&avg>26&&qLvl<2)lowerQuality();}}
   const dt=Math.min(clock.getDelta(),.05),now=performance.now()/1000,menuish=state==='menu'||state==='vote';
   let gs=1;if(cut){cut.t+=dt;gs=typeof cut.slow==='function'?cut.slow(cut.t):cut.slow;}const gdt=dt*gs;
   for(const a of anims)a(now);
@@ -997,7 +1009,7 @@ function loop(){requestAnimationFrame(loop);const nowMs=performance.now(),raw=la
   renderer.render(scene,camera);}
 
 /* ================= INPUT / BOOT ================= */
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyJ')primary();if(e.code==='KeyF')secondary();if(e.code==='KeyM'){toggleMute();addFeed(muted?'Sound off':'Sound on');}if(e.code==='KeyQ'&&state==='play'&&!cut&&player&&player.alive){player.face=Math.atan2(-Math.sin(yaw),-Math.cos(yaw));if(NET)netAct('power');else usePower(player);}if(e.code==='KeyC')chatToggle();if(/^Digit[1-9]$/.test(e.code)){if(chatOpen)chatPick(+e.code[5]-1);else playEmote(+e.code[5]-1);}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();});
+addEventListener('keydown',e=>{keys[e.code]=true;if(state==='play'&&player&&!player.alive&&(e.code==='ArrowRight'||e.code==='ArrowLeft')){const n=ents.filter(o=>o.alive).length;if(n){specIdx=(specIdx+(e.code==='ArrowRight'?1:n-1))%n;const w=ents.filter(o=>o.alive)[specIdx];if(w&&w.name)addFeed('Watching '+w.name);}}if(e.code==='KeyJ')primary();if(e.code==='KeyF')secondary();if(e.code==='KeyM'){toggleMute();addFeed(muted?'Sound off':'Sound on');}if(e.code==='KeyQ'&&state==='play'&&!cut&&player&&player.alive){player.face=Math.atan2(-Math.sin(yaw),-Math.cos(yaw));if(NET)netAct('power');else usePower(player);}if(e.code==='KeyC')chatToggle();if(/^Digit[1-9]$/.test(e.code)){if(chatOpen)chatPick(+e.code[5]-1);else playEmote(+e.code[5]-1);}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&player){yaw-=e.movementX*.0026;pitch=clamp(pitch+e.movementY*.0022,-.5,1.1);}});
 canvas.addEventListener('mousedown',e=>{if(!player||state==='menu'||state==='vote')return;if(document.pointerLockElement!==canvas){try{canvas.requestPointerLock();}catch(x){}if(!lockFailed)return;}if(e.button===0)primary();else if(e.button===2)secondary();});
