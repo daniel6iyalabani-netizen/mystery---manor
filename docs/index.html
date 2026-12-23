@@ -190,6 +190,15 @@ body.touch #lvl{margin:2px auto}body.touch #achLink,body.touch #dcLink,body.touc
 <div class="overlay" id="reveal"><p id="rsub" style="font-size:18px;margin:0"></p><h1 id="rtitle"></h1><p id="rdesc" style="font-size:18px"></p></div>
 <div class="overlay" id="end"><h1 id="etitle"></h1><p id="esub"></p><p id="edetail"></p><div><button id="again">PLAY AGAIN</button><button class="sec" id="homeBtn">HOME</button><button class="sec" id="shopBtn2">SHOP</button></div></div>
 
+<script>
+(function(){function show(t){var b=document.getElementById("errb");if(b){b.style.display="block";b.style.pointerEvents="auto";b.style.fontSize="14px";b.textContent=t;}}
+window.__mmShow=show;
+window.addEventListener("error",function(e){if(e&&e.message&&/Script error/.test(e.message)&&!e.lineno)return;show("Error: "+(e.message||"unknown")+" (line "+(e.lineno||"?")+")");});
+window.addEventListener("unhandledrejection",function(e){show("Error: "+((e.reason&&e.reason.message)||e.reason));});
+setTimeout(function(){var p=document.getElementById("play");
+if(typeof THREE==="undefined")show("The 3D part did not load. Check your internet, turn off data saver or ad blocker, then reload.");
+else if(p&&!p.onclick)show("The game did not start on this browser. Please update your browser, or try Chrome.");},5000);})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="config.js"></script>
 <script>
@@ -779,7 +788,7 @@ function botUpdate(e,dt){if(DUEL){duelBot(e,dt);return;}const b=e.bot,m=ents.fin
     follow(e,dt,7.4);return;}
   b.react=.5+Math.random()*.6;if(b.mode==='flee'){b.mode='wander';b.goal=null;}
   if(e.role==='sheriff'&&b.trackT>0){b.trackT-=dt;if(m.alive&&m.bloodT>0){setGoal(b,m.x,m.z);follow(e,dt,6.8);return;}}
-  if(gunDrop&&!e.hasGun&&Math.hypot(gunDrop.x-e.x,gunDrop.z-e.z)<30&&(b.wantGun=b.wantGun??Math.random()<.6)){setGoal(b,gunDrop.x,gunDrop.z);b.mode='gun';e.emote=null;follow(e,dt,6.8);return;}
+  if(gunDrop&&!e.hasGun&&Math.hypot(gunDrop.x-e.x,gunDrop.z-e.z)<30&&(b.wantGun=(b.wantGun==null?Math.random()<.6:b.wantGun))){setGoal(b,gunDrop.x,gunDrop.z);b.mode='gun';e.emote=null;follow(e,dt,6.8);return;}
   if(e.emote){e.curSpeed=0;return;}
   if(!b.goal||b.mode==='gun'||b.mode==='flee'){let best=null,bd=40;if(e.coins<MAXC)for(const c of coins){const d=Math.hypot(c.x-e.x,c.z-e.z);if(d<bd&&!ents.some(o=>o!==e&&o.alive&&o.bot&&o.bot.mode==='coin'&&o.bot.goal&&Math.hypot(o.bot.goal.x-c.x,o.bot.goal.z-c.z)<3)){bd=d;best=c;}}
     if(best){setGoal(b,best.x,best.z);b.mode='coin';}else if(b.idle<=0){let n=pick(NODES),bc=crowd(n.x,n.z,e);for(let i=0;i<2;i++){const q=pick(NODES),c=crowd(q.x,q.z,e);if(c<bc){bc=c;n=q;}}setGoal(b,n.x,n.z);b.mode='wander';b.idle=rnd(0,3);}}
