@@ -630,7 +630,7 @@ let fx=[];
 let cut=null,lastKill=null,NET=null,DUELLV=1,DUEL=null,DUELNAMES=[];const foe=(a,b)=>!DUEL||a.role!==b.role;
 let ents=[],player=null,coins=[],projs=[],gunDrop=null,tracers=[],feed=[];
 let state='menu',roundT=180,revealT=0,specIdx=0,yaw=0,pitch=.28,camShake=0,lockFailed=false,lastBank=0;
-const keys={};
+const keys={},JOY={x:0,y:0,m:0};
 
 function makeChar(shirt,skinC,hairC,name,isPlayer,kd,gd){
   const g=new T.Group();g.rotation.order='YXZ';const M=(c,r=.75)=>new T.MeshStandardMaterial({color:c,roughness:r});
@@ -841,7 +841,8 @@ function cameraUpdate(dt){if(cut&&cut.cam){cut.cam(cut.t,dt);return;}
 function playerUpdate(dt){const p=player;if(!p.alive){p.curSpeed=0;return;}
   const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=-fz,rz=fx;let mx=0,mz=0;
   if(keys.KeyW||keys.ArrowUp){mx+=fx;mz+=fz;}if(keys.KeyS||keys.ArrowDown){mx-=fx;mz-=fz;}if(keys.KeyD||keys.ArrowRight){mx+=rx;mz+=rz;}if(keys.KeyA||keys.ArrowLeft){mx-=rx;mz-=rz;}
-  const l=Math.hypot(mx,mz),sp=(keys.ShiftLeft||keys.ShiftRight?11.5:8)*(p.boostT>0?1.55:1),px=p.x,pz=p.z;
+  let am=1;if(JOY.m>0){mx=fx*-JOY.y+rx*JOY.x;mz=fz*-JOY.y+rz*JOY.x;am=Math.min(1,JOY.m);}
+  const l=Math.hypot(mx,mz),sp=(keys.ShiftLeft||keys.ShiftRight?11.5:8)*(p.boostT>0?1.55:1)*am,px=p.x,pz=p.z;
   if(l>0){mx/=l;mz/=l;p.x+=mx*sp*dt;p.z+=mz*sp*dt;resolve(p);if(p.emote&&byId(p.emote.id))p.emote=null;}
   p.curSpeed=Math.hypot(p.x-px,p.z-pz)/dt;
   const aiming=p.attackAnim>0||p.gunOutT>0||p.knifeOutT>0;let want=l>0?Math.atan2(mx,mz):p.face;if(aiming)want=Math.atan2(fx,fz);
@@ -1167,7 +1168,7 @@ function initTouch(){if(touchInit)return;touchInit=true;
   addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),250));
   // joystick
   let jid=null,jc={x:0,y:0};
-  const setKeys=(dx,dy)=>{const m=Math.hypot(dx,dy);const on=m>.28;keys.KeyD=on&&dx>.35;keys.KeyA=on&&dx<-.35;keys.KeyW=on&&dy<-.35;keys.KeyS=on&&dy>.35;keys.ShiftLeft=m>.95;
+  const setKeys=(dx,dy)=>{const m=Math.hypot(dx,dy);const on=m>.14;keys.KeyD=keys.KeyA=keys.KeyW=keys.KeyS=false;const q=on?Math.min(1,(m-.14)/.7):0;JOY.x=m?dx/m*q:0;JOY.y=m?dy/m*q:0;JOY.m=q;keys.ShiftLeft=m>.97;
     knob.style.transform=`translate(${dx*40}px,${dy*40}px)`;};
   const jmove=t=>{let dx=(t.clientX-jc.x)/55,dy=(t.clientY-jc.y)/55;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}setKeys(dx,dy);};
   jz.addEventListener('touchstart',e=>{e.preventDefault();if(jid!==null)return;const t=e.changedTouches[0];jid=t.identifier;jc={x:t.clientX,y:t.clientY};
