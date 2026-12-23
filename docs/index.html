@@ -974,15 +974,16 @@ function cosUpdate(dt,now){const show=player&&player.alive&&(state==='play'||sta
 let lastT=0,fAcc=0,fN=0,qLvl=0,gfx='auto';try{gfx=localStorage.getItem('mm_gfx')||'auto';}catch(e){}
 if(!{auto:1,high:1,med:1,low:1}[gfx])gfx='auto';
 const GFXN={auto:'AUTO',high:'HIGH',med:'MEDIUM',low:'LOW'};
+function shSize(n){if(sun.shadow.mapSize.x!==n){sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}}
 function applyGfx(){const dpr=devicePixelRatio||1;
-  if(gfx==='high'){renderer.setPixelRatio(Math.min(dpr,2));sun.castShadow=true;}
-  else if(gfx==='med'){renderer.setPixelRatio(1);sun.castShadow=true;}
-  else if(gfx==='low'){renderer.setPixelRatio(1);sun.castShadow=false;}
-  else{qLvl=0;renderer.setPixelRatio(Math.min(dpr,1.5));sun.castShadow=true;}
+  if(gfx==='high'){renderer.setPixelRatio(Math.min(Math.max(dpr,1.5),2));sun.castShadow=true;shSize(2048);}
+  else if(gfx==='med'){renderer.setPixelRatio(1);sun.castShadow=true;shSize(1024);}
+  else if(gfx==='low'){renderer.setPixelRatio(.6);sun.castShadow=false;}
+  else{qLvl=0;renderer.setPixelRatio(Math.min(dpr,1.5));sun.castShadow=true;shSize(2048);}
   renderer.setSize(innerWidth,innerHeight);const b=document.getElementById('gfxBtn');if(b)b.textContent='\u2699 '+GFXN[gfx];}
 applyGfx();
-{const gb=document.getElementById('gfxBtn');if(gb)gb.onclick=()=>{A();gfx=({auto:'high',high:'med',med:'low',low:'auto'})[gfx];try{localStorage.setItem('mm_gfx',gfx);}catch(e){}applyGfx();addFeed('Graphics: '+GFXN[gfx]);};}
-function lowerQuality(){qLvl++;if(qLvl===1){renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);}else{sun.castShadow=false;}addFeed('Graphics lowered for smoother play');}
+{const gb=document.getElementById('gfxBtn');if(gb)gb.onclick=()=>{A();gfx=({auto:'high',high:'med',med:'low',low:'auto'})[gfx];try{localStorage.setItem('mm_gfx',gfx);}catch(e){}applyGfx();addFeed('Graphics: '+GFXN[gfx]+({auto:' (adjusts itself)',high:' (sharpest, big shadows)',med:' (normal)',low:' (blurry, no shadows, fastest)'})[gfx]);};}
+function lowerQuality(){qLvl++;if(qLvl===1){renderer.setPixelRatio(1);}else{sun.castShadow=false;renderer.setPixelRatio(.8);}renderer.setSize(innerWidth,innerHeight);addFeed('Graphics lowered for smoother play');}
 function loop(){requestAnimationFrame(loop);const nowMs=performance.now(),raw=lastT?nowMs-lastT:16;lastT=nowMs;if(state==='play'&&!cut&&raw<250){fAcc+=raw;fN++;if(fN>=90){const avg=fAcc/fN;fAcc=0;fN=0;if(gfx==='auto'&&avg>26&&qLvl<2)lowerQuality();}}
   const dt=Math.min(clock.getDelta(),.05),now=performance.now()/1000,menuish=state==='menu'||state==='vote';
   let gs=1;if(cut){cut.t+=dt;gs=typeof cut.slow==='function'?cut.slow(cut.t):cut.slow;}const gdt=dt*gs;
