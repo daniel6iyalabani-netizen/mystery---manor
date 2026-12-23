@@ -137,7 +137,7 @@ body.touch #online h1,body.touch #lobby h1,body.touch #vote h1,body.touch #shop 
 body.touch .mini{display:none}
 #lvl{margin:8px auto 2px;width:min(300px,80%)}#lvTxt{font-size:13px;font-weight:800;letter-spacing:.08em;color:#7ad0ff;margin-bottom:4px}.lvbar{height:9px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}.lvbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3a7bd5,#7ad0ff)}
 #lvTxt2{font-size:13px;font-weight:800;letter-spacing:.08em;color:#ffb86b;margin:7px 0 4px}#lvBar2{background:linear-gradient(90deg,#d9822b,#ffd23f)}#lvl{margin-bottom:4px}
-#achLink,#dcLink,#stkChip{display:inline-block;margin:4px 0 8px;padding:5px 14px;border-radius:14px;background:rgba(255,255,255,.1);font-size:14px;cursor:pointer;pointer-events:auto}#achLink b,#dcLink b,#stkChip b{color:#ffd23f}#links{margin:4px 0 8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#links>div{margin:0!important}#stkChip{cursor:default}#dcList{width:min(560px,94%);margin:8px 0;text-align:left;display:grid;gap:8px}#duelRow,#duelRow2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}#duel .on{border-color:#ffd23f;color:#ffd23f;background:rgba(255,210,63,.15)}#flist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:520px;margin-top:8px}#flist div{padding:4px 12px;border-radius:14px;background:rgba(255,255,255,.12);font-size:14px}#cpan{display:none;position:fixed;left:12px;bottom:14px;z-index:60;background:rgba(8,10,18,.88);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px 10px;font-size:14px;pointer-events:auto}#cpan div{padding:5px 8px;border-radius:8px;cursor:pointer}#cpan div:hover{background:rgba(255,255,255,.15)}#cpan b{color:#ffd23f;margin-right:6px}#tChat{display:none;pointer-events:auto;position:absolute;left:16px;top:112px;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(20,24,40,.62);color:#fff;font-size:20px;padding:0;touch-action:none;box-shadow:none}
+#achLink,#dcLink,#stkChip{display:inline-block;margin:4px 0 8px;padding:5px 14px;border-radius:14px;background:rgba(255,255,255,.1);font-size:14px;cursor:pointer;pointer-events:auto}#achLink b,#dcLink b,#stkChip b{color:#ffd23f}#links{margin:4px 0 8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#links>div{margin:0!important}#stkChip{cursor:default}#dcList{width:min(560px,94%);margin:8px 0;text-align:left;display:grid;gap:8px}#duelRow,#duelRow2,#duelRow3{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}#duel .on{border-color:#ffd23f;color:#ffd23f;background:rgba(255,210,63,.15)}#flist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:520px;margin-top:8px}#flist div{padding:4px 12px;border-radius:14px;background:rgba(255,255,255,.12);font-size:14px}#cpan{display:none;position:fixed;left:12px;bottom:14px;z-index:60;background:rgba(8,10,18,.88);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px 10px;font-size:14px;pointer-events:auto}#cpan div{padding:5px 8px;border-radius:8px;cursor:pointer}#cpan div:hover{background:rgba(255,255,255,.15)}#cpan b{color:#ffd23f;margin-right:6px}#tChat{display:none;pointer-events:auto;position:absolute;left:16px;top:112px;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(20,24,40,.62);color:#fff;font-size:20px;padding:0;touch-action:none;box-shadow:none}
 #achList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(760px,96%);margin:8px 0;text-align:left}
 .ac{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;opacity:.6}.ac.got{opacity:1;border-color:#ffd23f;background:rgba(255,210,63,.12)}.ac .ai{font-size:24px}.ac small{opacity:.75}.ac .ar{margin-left:auto;font-weight:800;color:#ffd23f;font-size:13px}
 #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:400;background:rgba(20,24,40,.96);border:2px solid #ffd23f;color:#fff;padding:10px 18px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
@@ -172,7 +172,7 @@ body.touch #lvl{margin:2px auto}body.touch #achLink,body.touch #dcLink,body.touc
 </div>
 <div class="overlay" id="ach"><h1>ACHIEVEMENTS</h1><div id="achList"></div><button class="sec" id="achBack">BACK</button></div>
 <div class="overlay" id="dcov"><h1>DAILY CHALLENGES</h1><div id="dcList"></div><button class="sec" id="dcBack">BACK</button></div>
-<div class="overlay" id="duel"><h1>DUELS</h1><p>Murderers vs sheriffs. Pick your team size and side. The murderer can throw their knife often.</p><div id="duelRow"><button class="sec sz" data-n="1">1v1</button><button class="sec sz" data-n="2">2v2</button><button class="sec sz on" data-n="3">3v3</button><button class="sec sz" data-n="4">4v4</button><button class="sec sz" data-n="5">5v5</button></div><div id="duelRow2"><button class="sec sd on" data-s="murderer">MURDERER</button><button class="sec sd" data-s="sheriff">SHERIFF</button></div><div><button id="duelGo">START</button><button class="sec" id="duelBack">BACK</button></div></div>
+<div class="overlay" id="duel"><h1>DUELS</h1><p>Murderers vs sheriffs. Pick your team size and side. The murderer can throw their knife often.</p><div id="duelRow"><button class="sec sz" data-n="1">1v1</button><button class="sec sz" data-n="2">2v2</button><button class="sec sz on" data-n="3">3v3</button><button class="sec sz" data-n="4">4v4</button><button class="sec sz" data-n="5">5v5</button></div><div id="duelRow2"><button class="sec sd on" data-s="murderer">MURDERER</button><button class="sec sd" data-s="sheriff">SHERIFF</button></div><div id="duelRow3"><button class="sec lv" data-l="0">EASY</button><button class="sec lv on" data-l="1">NORMAL</button><button class="sec lv" data-l="2">HARD</button></div><div><button id="duelGo">START</button><button class="sec" id="duelBack">BACK</button></div></div>
 <div class="overlay" id="finding"><h1>FINDING MATCH</h1><p id="fcount">1/2 players</p><div id="flist"></div></div>
 <div id="cpan"></div>
 <div class="overlay" id="warn" style="display:flex;z-index:500;background:rgba(4,6,12,.97)"><h1>&#9888;&#65039; HEADS UP</h1><p style="max-width:460px;font-size:17px;line-height:1.5">Your coins, levels, items and achievements are saved <b>in this browser only</b>. If you clear your browser data, use private mode, or switch browser or device, your progress is lost.</p><button id="warnOk">GOT IT</button></div>
@@ -627,7 +627,7 @@ const SKINS=[0xf0c8a0,0xc68a60,0x8d5a3c,0xf5d5b8,0xa9714b,0x6b4429];
 const MAXC=50;
 const POW={murderer:{name:'Shadow Step',cd:14},sheriff:{name:'Radar Scan',cd:30},innocent:{name:'Adrenaline',cd:25}};
 let fx=[];
-let cut=null,lastKill=null,NET=null,DUEL=null,DUELNAMES=[];const foe=(a,b)=>!DUEL||a.role!==b.role;
+let cut=null,lastKill=null,NET=null,DUELLV=1,DUEL=null,DUELNAMES=[];const foe=(a,b)=>!DUEL||a.role!==b.role;
 let ents=[],player=null,coins=[],projs=[],gunDrop=null,tracers=[],feed=[];
 let state='menu',roundT=180,revealT=0,specIdx=0,yaw=0,pitch=.28,camShake=0,lockFailed=false,lastBank=0;
 const keys={};
@@ -730,7 +730,7 @@ const turnTo=(e,ang,rate,dt)=>{let df=ang-e.face;df=Math.atan2(Math.sin(df),Math
 function stepMove(e,mx,mz,sp,dt){const l=Math.hypot(mx,mz)||1,px=e.x,pz=e.z;e.x+=mx/l*sp*dt;e.z+=mz/l*sp*dt;
   for(const o of ents){if(o===e||!o.alive)continue;const sx=e.x-o.x,sz=e.z-o.z,sd=Math.hypot(sx,sz);if(sd<1.6&&sd>.01){e.x+=sx/sd*(1.6-sd)*dt*3;e.z+=sz/sd*(1.6-sd)*dt*3;}}
   resolve(e);e.curSpeed=Math.hypot(e.x-px,e.z-pz)/Math.max(dt,.001);}
-function duelBot(e,dt){const b=e.bot;let d=b.d;if(!d)d=b.d={sk:rnd(.72,1),seen:0,react:0,last:null,lastT:0,strafe:Math.random()<.5?1:-1,strafeT:0,dodgeT:0,dx:0,dz:0,idleT:rnd(.2,1.2),v:0,atk:0,hunt:e.role==='murderer'||Math.random()<.55};
+function duelBot(e,dt){const b=e.bot;let d=b.d;if(!d)d=b.d={sk:DUELLV===0?rnd(.5,.7):DUELLV===2?rnd(.95,1.1):rnd(.72,1),seen:0,react:0,last:null,lastT:0,strafe:Math.random()<.5?1:-1,strafeT:0,dodgeT:0,dx:0,dz:0,idleT:rnd(.2,1.2),v:0,atk:0,hunt:e.role==='murderer'||Math.random()<.55};
   if(trkRT!==roundT){trkRT=roundT;for(const o of ents){o.vx=(o.x-(o.px===undefined?o.x:o.px))/Math.max(dt,.001);o.vz=(o.z-(o.pz===undefined?o.z:o.pz))/Math.max(dt,.001);o.px=o.x;o.pz=o.z;}}
   const foes=ents.filter(o=>o.alive&&o.role!==e.role);if(!foes.length){e.curSpeed=0;return;}
   e.emote=null;const mur=e.role==='murderer';
@@ -993,10 +993,11 @@ document.addEventListener('pointerlockerror',()=>{lockFailed=true;});
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===canvas)lockFailed=false;});
 $('play').onclick=()=>{A();DUEL=null;openVote();};
 let duelN=3,duelSide='murderer';
-function duelSel(){document.querySelectorAll('#duel .sz').forEach(b=>b.classList.toggle('on',+b.dataset.n===duelN));document.querySelectorAll('#duel .sd').forEach(b=>b.classList.toggle('on',b.dataset.s===duelSide));}
+function duelSel(){document.querySelectorAll('#duel .sz').forEach(b=>b.classList.toggle('on',+b.dataset.n===duelN));document.querySelectorAll('#duel .sd').forEach(b=>b.classList.toggle('on',b.dataset.s===duelSide));document.querySelectorAll('#duel .lv').forEach(b=>b.classList.toggle('on',+b.dataset.l===DUELLV));}
 $('duelBtn').onclick=()=>{A();$('menu').style.display='none';$('duel').style.display='flex';duelSel();};
 $('duelBack').onclick=()=>{$('duel').style.display='none';$('menu').style.display='flex';};
 document.querySelectorAll('#duel .sz').forEach(b=>b.onclick=()=>{duelN=+b.dataset.n;duelSel();});
+document.querySelectorAll('#duel .lv').forEach(b=>b.onclick=()=>{DUELLV=+b.dataset.l;duelSel();});
 document.querySelectorAll('#duel .sd').forEach(b=>b.onclick=()=>{duelSide=b.dataset.s;duelSel();});
 $('duelGo').onclick=()=>{A();DUEL={n:duelN,side:duelSide};duelFlow();};
 function duelFlow(){ambStop();clearRound();player=null;state='finding';for(const id of['menu','end','shop','reveal','duel','vote'])$(id).style.display='none';$('hud').style.display='none';
@@ -1210,7 +1211,7 @@ if(/[?&]debug/.test(location.search)){const d=document.createElement('div');d.st
   setInterval(()=>{d.textContent=`touch=${TOUCH} state=${state} hud=${$('hud').style.display} tc=${$('tc').style.display} player=${!!player} alive=${player&&player.alive} cut=${!!cut} keys=${['KeyW','KeyA','KeyS','KeyD'].filter(k=>keys[k]).join('')} net=${!!NET} last=${last} ${innerWidth}x${innerHeight}`;},200);}
 
 buildMap(MAPS[0]);loop();
-window.__mm={setDuel(n,side){DUEL=n?{n,side}:null;DUELNAMES=['',...shuffle(HNAMES.slice())];},duelBot,get duel(){return DUEL;},get state(){return state;},get ents(){return ents;},get player(){return player;},get cut(){return cut;},get colliders(){return colliders;},get nodes(){return NODES;},MAPS,startRound,openVote,MAXC,usePower,mapHash};
+window.__mm={setLv(v){DUELLV=v;},setDuel(n,side){DUEL=n?{n,side}:null;DUELNAMES=['',...shuffle(HNAMES.slice())];},duelBot,get duel(){return DUEL;},get state(){return state;},get ents(){return ents;},get player(){return player;},get cut(){return cut;},get colliders(){return colliders;},get nodes(){return NODES;},MAPS,startRound,openVote,MAXC,usePower,mapHash};
 })();
 </script>
 </body>
