@@ -67,6 +67,7 @@ button.big:hover{background:#ffa247}
 .tb{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(20,24,40,.55);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;letter-spacing:.05em}
 #bFire{right:26px;bottom:60px;width:86px;height:86px;background:rgba(255,80,40,.45)}
 #bAds{right:128px;bottom:36px;width:62px;height:62px}
+#bZm{right:200px;bottom:92px;width:54px;height:54px}
 #bRel{right:132px;bottom:108px;width:54px;height:54px}
 #bJmp{right:34px;bottom:160px;width:54px;height:54px}
 #bSw{right:100px;bottom:168px;width:54px;height:54px}
@@ -130,7 +131,7 @@ details#help summary::-webkit-details-marker{display:none}
   </div>
   <button class="big" id="go">DEPLOY</button>
   <div id="best"></div>
-  <details id="help"><summary>How to play</summary><div style="margin-top:8px"><b>WASD</b> move &middot; <b>Mouse</b> aim &middot; <b>Left click</b> fire &middot; <b>Right click</b> aim down sights (zoom) &middot; <b>R</b> reload &middot; <b>1-4</b> or <b>wheel</b> switch weapon (4 = sniper) &middot; <b>Shift</b> sprint &middot; <b>C</b> crouch &middot; <b>Space</b> jump &middot; <b>Tab</b> scoreboard &middot; <b>M</b> mute &middot; <b>Esc</b> pause<br>Headshots hit hard. Low cover (sandbags, crates, benches) lets you shoot over it and hop onto it. Walk over green boxes for ammo and white boxes for health.</div></details>
+  <details id="help"><summary>How to play</summary><div style="margin-top:8px"><b>WASD</b> move &middot; <b>Mouse</b> aim &middot; <b>Left click</b> fire &middot; <b>Right click</b> aim down sights &middot; <b>Z</b> or <b>wheel</b> while aiming = zoom in more (rifle and sniper) &middot; <b>R</b> reload &middot; <b>1-4</b> or <b>wheel</b> switch weapon (4 = sniper) &middot; <b>Shift</b> sprint &middot; <b>C</b> crouch &middot; <b>Space</b> jump &middot; <b>Tab</b> scoreboard &middot; <b>M</b> mute &middot; <b>Esc</b> pause<br>Guns kick when you shoot: pull the mouse down to keep your aim, and fire in short bursts. Headshots hit hard. Low cover (sandbags, crates, benches) lets you shoot over it and hop onto it. Walk over green boxes for ammo and white boxes for health.</div></details>
 </div>
 
 <div id="pause" class="ov" style="display:none;z-index:55"><h1>Paused</h1><div class="row"><button class="big" id="resume">RESUME</button></div><div class="row"><button id="quit">Quit to menu</button></div></div>
@@ -151,7 +152,7 @@ details#help summary::-webkit-details-marker{display:none}
 
 <div id="tc">
   <div id="jz"></div><div id="joy"><div id="knob"></div></div><div id="lz"></div>
-  <div class="tb" id="bFire">FIRE</div><div class="tb" id="bAds">AIM</div><div class="tb" id="bRel">RELOAD</div>
+  <div class="tb" id="bFire">FIRE</div><div class="tb" id="bAds">AIM</div><div class="tb" id="bRel">RELOAD</div><div class="tb" id="bZm">ZOOM</div>
   <div class="tb" id="bJmp">JUMP</div><div class="tb" id="bSw">SWAP</div><div class="tb" id="bCr">CROUCH</div><div class="tb" id="bPause">||</div>
 </div>
 
@@ -249,14 +250,14 @@ function lowerQuality(){qLvl++;if(qLvl===1)renderer.setPixelRatio(1);else{setSha
 const snowC=$('snow'),snowG=snowC.getContext('2d'),FL=[];
 function snowSize(){snowC.width=innerWidth;snowC.height=innerHeight;}
 if(XMAS){snowSize();addEventListener('resize',snowSize);const n=TOUCH?45:90;for(let i=0;i<n;i++)FL.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.2,v:25+Math.random()*45,ph:Math.random()*6.28});}
-function snowTick(dt){if(!XMAS)return;const g=snowG,w=snowC.width,h=snowC.height;g.clearRect(0,0,w,h);if(gfx==='low')return;g.fillStyle='rgba(255,255,255,.75)';
+function snowTick(dt){if(!XMAS)return;const g=snowG,w=snowC.width,h=snowC.height;g.clearRect(0,0,w,h);if(gfx==='low')return;if(state!=='menu'&&state!=='end'&&W.indoor)return;g.fillStyle='rgba(255,255,255,.75)';
  for(const f of FL){f.y+=f.v*dt;f.ph+=dt;f.x+=Math.sin(f.ph)*14*dt;if(f.y>h+4){f.y=-4;f.x=Math.random()*w;}if(f.x>w+4)f.x=-4;if(f.x<-4)f.x=w+4;g.beginPath();g.arc(f.x,f.y,f.r,0,6.283);g.fill();}}
 
 /* ---------- world: colliders, rays, maps, nav ---------- */
 const W={objs:[],col:[],spA:[],spB:[],pick:[],b:{x1:-30,x2:30,z1:-20,z2:20},nav:null,anims:[],name:'',lights:[]};
 const XB=[];
 function wAdd(o){scene.add(o);W.objs.push(o);return o;}
-function clearWorld(){for(const o of W.objs)scene.remove(o);W.objs.length=0;W.col.length=0;W.spA.length=0;W.spB.length=0;W.pick.length=0;W.anims.length=0;W.lights.length=0;W.nav=null;SUN=null;XB.length=0;}
+function clearWorld(){for(const o of W.objs)scene.remove(o);W.objs.length=0;W.col.length=0;W.spA.length=0;W.spB.length=0;W.pick.length=0;W.anims.length=0;W.lights.length=0;W.nav=null;SUN=null;XB.length=0;W.indoor=false;}
 function box(x,z,w,d,h,mat,o){o=o||{};const y0=o.y||0,m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y0+h/2,z);m.castShadow=o.cs!==false;m.receiveShadow=true;wAdd(m);
  if(o.col!==false)W.col.push({x1:x-w/2,x2:x+w/2,z1:z-d/2,z2:z+d/2,y0,h:y0+h});return m;}
 function wallX(x1,x2,z,t,h,type,gaps){ // wall along x, optional door gaps [[a,b],...]
@@ -313,7 +314,7 @@ function walkClear(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),st=Math.max(1,Ma
 function randomFree(){const n=W.nav;for(let k=0;k<40;k++){const i=(Math.random()*n.nx)|0,j=(Math.random()*n.nz)|0;if(!n.bl[i+j*n.nx])return cellPos(i,j);}return [0,0];}
 
 /* ---------- MAP 1: warehouse ---------- */
-function mapWarehouse(){W.name='Warehouse';W.b={x1:-32,x2:32,z1:-22,z2:22};
+function mapWarehouse(){W.name='Warehouse';W.indoor=true;W.b={x1:-32,x2:32,z1:-22,z2:22};
  scene.background=new T.Color(0x14181d);scene.fog=new T.FogExp2(0x14181d,.013);
  wAdd(new T.HemisphereLight(0x8aa0b8,0x2a2622,.8));sunLight(0xbcd0ff,.5,10,40,8,45);
  floorPlane(64,44,'floor');
@@ -417,7 +418,7 @@ function mapVillage(){W.name='Frost Village';W.b={x1:-40,x2:40,z1:-32,z2:32};
  for(const [x,z,k] of[[-14,4,'ammo'],[14,-4,'ammo'],[0,-14,'health'],[0,16,'health'],[-30,-2,'health'],[30,2,'ammo']])pickup(x,z,k);}
 
 /* ---------- MAP 5: office complex (close quarters) ---------- */
-function mapOffice(){W.name='Office Complex';W.b={x1:-30,x2:30,z1:-20,z2:20};
+function mapOffice(){W.name='Office Complex';W.indoor=true;W.b={x1:-30,x2:30,z1:-20,z2:20};
  scene.background=new T.Color(0x10141a);scene.fog=new T.FogExp2(0x10141a,.012);
  wAdd(new T.HemisphereLight(0xbfd0e6,0x3a3a40,.95));sunLight(0xbcd0ff,.35,10,40,8,40);
  floorPlane(64,44,'floor');
@@ -451,6 +452,10 @@ const WEAPONS=[
  {id:'sg',name:'S12 PUMP SHOTGUN',snd:'sg',dmg:12,rpm:74,auto:false,mag:6,res:36,reload:2.6,spread:.058,adsSpread:.04,kick:.05,kickY:.01,bl:.3,pel:9,r1:7,r2:24,minF:.12,fov:50,ads:[0,-.122,-.32],move:.94,head:1.5,noiseR:58},
  {id:'sn',name:'SR-50 SNIPER',snd:'sn',dmg:108,rpm:42,auto:false,mag:5,res:25,reload:3.1,spread:.05,adsSpread:.0003,kick:.065,kickY:.012,bl:.5,pel:1,r1:999,r2:1000,minF:1,fov:11,ads:[0,-.066,-.25],move:.88,head:2,noiseR:75}
 ];
+const ZL={pistol:[48],ar:[40,22],sg:[50],sn:[11,5.5]};P.rc=0;P.zoom=[0,0,0,0];
+const zfov=w=>{const z=ZL[w.id];return z[Math.min(P.zoom[WEAPONS.indexOf(w)],z.length-1)];};
+const scoped=()=>P.ads>.82&&(P.cur===3||(P.cur===1&&P.zoom[1]===1));
+function cycleZoom(){const z=ZL[WEAPONS[P.cur].id];if(P.ads<.3||z.length<2)return false;P.zoom[P.cur]=(P.zoom[P.cur]+1)%z.length;sfx.click();return true;}
 const WS=WEAPONS.map(w=>({mag:w.mag,res:w.res,cd:0,rel:0}));
 const fwdV=(y,p)=>[-Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p)];
 const rightV=y=>[Math.cos(y),0,-Math.sin(y)];
@@ -508,7 +513,7 @@ const falloff=(w,d)=>d<=w.r1?1:d>=w.r2?w.minF:lerp(1,w.minF,(d-w.r1)/(w.r2-w.r1)
 function startReload(){const w=WEAPONS[P.cur],s=WS[P.cur];if(s.rel>0||s.mag>=w.mag||s.res<=0||P.swT>0)return;s.rel=w.reload;sfx.reload(w.reload);if(w.id==='sg')sfx.pump();}
 function switchTo(i){if(i===P.cur||i<0||i>=WEAPONS.length||!P.alive)return;WS[P.cur].rel=0;P.cur=i;P.swT=.38;P.fired=true;sfx.click();}
 function muzzleWorld(){const f=fwdV(P.yaw,P.pitch),r=rightV(P.yaw),u=upV(P.yaw,P.pitch),ex=P.x,ey=P.y+P.eye,ez=P.z;return [ex+f[0]*.8+r[0]*.14+u[0]*-.1,ey+f[1]*.8+r[1]*.14+u[1]*-.1,ez+f[2]*.8+r[2]*.14+u[2]*-.1];}
-function playerShoot(){const w=WEAPONS[P.cur],s=WS[P.cur];s.mag--;s.cd=60/w.rpm;P.shots++;P.lastShot=now;
+function playerShoot(){const w=WEAPONS[P.cur],s=WS[P.cur];s.mag--;s.cd=60/w.rpm;P.shots++;P.rc=(now-P.lastShot<.35)?Math.min((P.rc||0)+1,14):0;P.lastShot=now;
  const moving=Math.hypot(P.vx,P.vz)>1,sp=(P.ads>.5?w.adsSpread:w.spread)*(1+P.bloom*1.3)*(moving?1.7:1)*(P.crouch?.75:1)*(P.onGround?1:2.5);
  const f=fwdV(P.yaw,P.pitch),r=rightV(P.yaw),u=upV(P.yaw,P.pitch),ox=P.x,oy=P.y+P.eye,oz=P.z,mz=muzzleWorld();let hitAny=false,headAny=false,killAny=false;
  for(let i=0;i<w.pel;i++){const rr=sp*Math.sqrt(Math.random()),th=rnd(0,TAU),cx=Math.cos(th)*rr,cyy=Math.sin(th)*rr;let dx=f[0]+r[0]*cx+u[0]*cyy,dy=f[1]+r[1]*cx+u[1]*cyy,dz=f[2]+r[2]*cx+u[2]*cyy;const L=Math.hypot(dx,dy,dz);dx/=L;dy/=L;dz/=L;
@@ -519,7 +524,7 @@ function playerShoot(){const w=WEAPONS[P.cur],s=WS[P.cur];s.mag--;s.cd=60/w.rpm;
   if(i<3||w.pel===1)tracer(mz[0],mz[1],mz[2],ex,ey,ez);}
  if(hitAny){P.hits++;if(headAny)P.hs++;hitMarker(killAny);}
  gunSnd(w.snd,.8,0);NOISE.push({x:P.x,z:P.z,r:w.noiseR,team:P.team,t:now});
- const kk=w.kick*(P.ads>.5?.62:1)*(P.crouch?.8:1);P.pitch+=kk*rnd(.75,1.2)*.62;P.yaw+=rnd(-1,1)*w.kickY*(P.ads>.5?.6:1);P.kickP+=kk*.5;P.vmKick=1;P.shake=Math.max(P.shake,w.id==='sg'||w.id==='sn'?.012:.004);P.bloom=Math.min(1,P.bloom+w.bl);
+ const kk=w.kick*1.5*(1+P.rc*.07)*(P.ads>.5?.62:1)*(P.crouch?.8:1);P.pitch+=kk*rnd(.75,1.2)*.62;P.yaw+=(Math.sin(P.rc*1.1)*.6+rnd(-.5,.5))*w.kickY*2*(P.ads>.5?.6:1);P.kickP+=kk*.6;P.vmKick=1;P.shake=Math.max(P.shake,w.id==='sg'||w.id==='sn'?.012:.004);P.bloom=Math.min(1,P.bloom+w.bl);
  const g=GUN[P.cur];g.userData.flash.visible=true;g.userData.flash.rotation.z=rnd(0,TAU);const sc=rnd(.8,1.3);g.userData.flash.scale.set(sc,sc,sc);flashT=.05;flashL.intensity=3.5;
  if(w.id==='ar'||w.id==='pistol'){const eject=rightV(P.yaw);emit('shell',mz[0]-f[0]*.3,mz[1],mz[2]-f[2]*.3,eject[0]*2+rnd(-.4,.4),rnd(1.5,2.5),eject[2]*2+rnd(-.4,.4),.9,.03,12);}
  if(w.id==='sn')sfx.bolt();if(w.id==='sg')sfx.pump();
@@ -562,9 +567,9 @@ function updatePlayer(dt,inp){const w=WEAPONS[P.cur];
  // camera
  const bobY=Math.sin(P.bobT*2)*.022*Math.min(1,spd/4)*(1-P.ads*.8);camera.position.set(P.x,P.y+P.eye+bobY,P.z);
  camera.rotation.set(P.pitch+P.kickP+rnd(-1,1)*P.shake,P.yaw+rnd(-1,1)*P.shake,0);
- const fov=lerp(P.sprint?82:75,w.fov,P.ads);if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
+ const fov=lerp(P.sprint?82:75,zfov(w),P.ads);if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix();}
  // viewmodel
- for(let i=0;i<GUN.length;i++)GUN[i].visible=i===P.cur&&P.alive&&!(w.id==='sn'&&P.ads>.82);
+ for(let i=0;i<GUN.length;i++)GUN[i].visible=i===P.cur&&P.alive&&!scoped();
  P.spr+=((P.sprint?1:0)-P.spr)*Math.min(1,dt*9);P.vmKick*=Math.exp(-dt*14);
  swayDX*=Math.exp(-dt*10);swayDY*=Math.exp(-dt*10);
  const f=fwdV(P.yaw,0),wd=rayWorld(P.x,P.y+P.eye,P.z,f[0],0,f[2],1.3);const wallT=wd&&!wd.c.floor?clamp((1.05-wd.t)/.6,0,1):0;wallPush+=(wallT-wallPush)*Math.min(1,dt*12);
@@ -712,7 +717,7 @@ function killEnt(v,k,head,wn){v.alive=false;v.d=(v.d||0)+1;if(k)k.k=(k.k||0)+1;i
  else{v.deadT=0;bloodFx(v.x,1.2,v.z);if(CFG.mode==='tdm')v.respT=4;}
  if(CFG.mode==='tdm'&&k)SC[k.team]++;
  else if(CFG.mode==='surv'&&k&&k.isPlayer){SV.kills++;SV.score+=100+(head?50:0);}}
-function resetPlayerWeapons(){WS.forEach((s,i)=>{s.mag=WEAPONS[i].mag;s.res=WEAPONS[i].res;s.cd=0;s.rel=0;});P.cur=CFG.start==null?1:CFG.start;P.swT=0;}
+function resetPlayerWeapons(){P.zoom=[0,0,0,0];P.rc=0;WS.forEach((s,i)=>{s.mag=WEAPONS[i].mag;s.res=WEAPONS[i].res;s.cd=0;s.rel=0;});P.cur=CFG.start==null?1:CFG.start;P.swT=0;}
 function spawnPlayer(){const sp=CFG.mode==='tdm'?spawnPoint(0):W.spA[0];P.x=sp[0];P.z=sp[1];P.y=0;P.vx=P.vz=P.vy=0;P.hp=100;P.alive=true;P.yaw=yawTo(-P.x,-P.z);P.pitch=0;P.kickP=0;P.crouch=false;P.eye=1.62;resolve(P,.4);$('vig').style.opacity=0;}
 function startGame(){A();gameId++;P.name=PROF.name;if(builtMap!==CFG.map){buildMap(CFG.map);builtMap=CFG.map;}
  clearBots();P.team=0;P.k=0;P.d=0;P.shots=0;P.hits=0;P.hs=0;resetPlayerWeapons();SC=[0,0];gameTime=0;NOISE.length=0;
@@ -754,7 +759,7 @@ function updHud(dt){const w=WEAPONS[P.cur],s=WS[P.cur];
  setT('wn',w.name);setT('am',`${s.rel>0?'<small>RELOADING</small>':s.mag} <small>/ ${s.res}</small>`);setT('wl',(s.mag===0&&s.res===0)?'OUT OF AMMO':s.mag<=Math.ceil(w.mag*.25)&&s.rel<=0?'LOW - press R to reload':'&nbsp;');
  if(CFG.mode==='tdm'){const m=Math.max(0,Math.ceil(timeLeft)),mm=Math.floor(m/60);setT('score',`<span class="bl">${SC[0]}</span> &nbsp;-&nbsp; <span class="rd">${SC[1]}</span>`);setT('timer',`${mm}:${String(m%60).padStart(2,'0')} &middot; FIRST TO ${limit}`);}
  else{setT('score',`WAVE ${SV.wave||1}`);setT('timer',SV.st==='break'?`NEXT WAVE IN ${Math.max(0,Math.ceil(SV.timer))}`:`ENEMIES ${aliveEnemies()+SV.queue} &middot; SCORE ${SV.score}`);}
- const sc=WEAPONS[P.cur].id==='sn'&&P.ads>.82;$('scope').style.display=sc?'block':'none';
+ const sc=scoped();$('scope').style.display=sc?'block':'none';
  const cr=$('cross'),gap=6+(w.spread*(1+P.bloom*1.3)*(Math.hypot(P.vx,P.vz)>1?1.7:1))*700*(1-P.ads*.7);cr.style.display=sc?'none':'block';cr.className=P.ads>.5?'dot':'';
  const ks=cr.children;if(ks.length>=4){ks[0].style.top=(-gap-9)+'px';ks[1].style.top=gap+'px';ks[2].style.left=(-gap-9)+'px';ks[3].style.left=gap+'px';}
  if(P.alive&&now-P.lastHurt>5&&P.hp<100&&state==='play'){P.hp=Math.min(100,P.hp+dt*12);}
@@ -779,7 +784,7 @@ addEventListener('keydown',e=>{A();keys[e.code]=true;
  if(['Space','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&state!=='menu')e.preventDefault();
  if(e.code==='KeyM'){setMute(!muted);return;}
  if(state==='play'||state==='dead'){
-  if(e.code==='KeyR')startReload();if(e.code==='Digit1')switchTo(0);if(e.code==='Digit2')switchTo(1);if(e.code==='Digit3')switchTo(2);if(e.code==='Digit4')switchTo(3);
+  if(e.code==='KeyR')startReload();if(e.code==='KeyZ')cycleZoom();if(e.code==='Digit1')switchTo(0);if(e.code==='Digit2')switchTo(1);if(e.code==='Digit3')switchTo(2);if(e.code==='Digit4')switchTo(3);
   if(e.code==='Tab')showSB(true);if(e.code==='KeyQ')switchTo(P.cur>0?P.cur-1:3);}
  if(e.code==='Escape'&&(state==='play'||state==='countdown'||state==='dead'))pauseGame();});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Tab')showSB(false);});
@@ -787,7 +792,7 @@ addEventListener('mousedown',e=>{if(state!=='play'&&state!=='countdown')return;A
 addEventListener('mouseup',e=>{if(e.button===0)mouseL=false;if(e.button===2)mouseR=false;});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{if(locked()&&(state==='play'||state==='countdown'||state==='dead'))look(e.movementX,e.movementY,sens);});
-addEventListener('wheel',e=>{if(state!=='play')return;switchTo((P.cur+(e.deltaY>0?1:3))%4);},{passive:true});
+addEventListener('wheel',e=>{if(state!=='play')return;if(inp.ads&&ZL[WEAPONS[P.cur].id].length>1){cycleZoom();return;}switchTo((P.cur+(e.deltaY>0?1:3))%4);},{passive:true});
 document.addEventListener('pointerlockchange',()=>{if(!locked()&&(state==='play'||state==='countdown'))pauseGame();});
 addEventListener('blur',()=>{mouseL=false;mouseR=false;for(const k in keys)keys[k]=false;});
 // touch controls
@@ -801,7 +806,7 @@ if(TOUCH){const tc=$('tc'),jz=$('jz'),lz=$('lz'),joy=$('joy'),knob=$('knob');let
  lz.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===lid){if(state==='play'||state==='countdown'||state==='dead')look(t.clientX-lp.x,t.clientY-lp.y,.0052);lp={x:t.clientX,y:t.clientY};}},{passive:false});
  const le=e=>{for(const t of e.changedTouches)if(t.identifier===lid)lid=null;};lz.addEventListener('touchend',le);lz.addEventListener('touchcancel',le);
  const btn=(id,down,up)=>{const el=$(id);el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();A();down();},{passive:false});el.addEventListener('touchend',e=>{e.preventDefault();if(up)up();},{passive:false});el.addEventListener('touchcancel',()=>{if(up)up();});};
- btn('bFire',()=>{inp.touchFire=true;},()=>{inp.touchFire=false;});btn('bAds',()=>{inp.adsT=!inp.adsT;});btn('bRel',()=>startReload());btn('bJmp',()=>{inp.jump=true;});
+ btn('bFire',()=>{inp.touchFire=true;},()=>{inp.touchFire=false;});btn('bAds',()=>{inp.adsT=!inp.adsT;});btn('bRel',()=>startReload());btn('bZm',()=>cycleZoom());btn('bJmp',()=>{inp.jump=true;});
  btn('bSw',()=>switchTo((P.cur+1)%4));btn('bCr',()=>{inp.crT=!inp.crT;});btn('bPause',()=>pauseGame());}
 
 /* ---------- menu wiring ---------- */
