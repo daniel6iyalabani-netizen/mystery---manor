@@ -102,13 +102,13 @@ details#help summary::-webkit-details-marker{display:none}
 @media (max-height:460px){.panel{padding:2px 10px 6px}.maps{grid-template-columns:repeat(5,1fr);margin:3px 0}.maps button{padding:6px 2px;font-size:10px}.maps button small{display:none}details#help{margin-top:4px}#xbadge{margin:2px 0!important;padding:2px 10px!important}}
 
 .prof{width:min(680px,100%);display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;margin:2px 0 8px;text-align:left}
-.prof #pbadge{flex:0 0 46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#111;background:var(--ac)}
+.prof #pbadge{flex:0 0 54px;height:54px;display:flex;align-items:center;justify-content:center}
 .prof .pm{flex:1;min-width:0}
 #pname{width:100%;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);border-radius:6px;color:#fff;font:inherit;font-weight:700;font-size:15px;padding:5px 9px;letter-spacing:.04em;-webkit-user-select:text;user-select:text;touch-action:auto}
 #pxpb{height:6px;background:rgba(255,255,255,.15);border-radius:3px;margin:6px 0 3px;overflow:hidden}#pxpf{height:100%;width:0;background:#4cd964}
 #pinfo{font-size:11px;color:#9fb0c1;letter-spacing:.06em;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #prank{font-weight:800;letter-spacing:.1em}
-@media (max-height:460px){.prof{padding:4px 10px;margin:0 0 4px}.prof #pbadge{height:34px;flex-basis:34px;font-size:14px}}
+@media (max-height:460px){.prof{padding:4px 10px;margin:0 0 4px}.prof #pbadge{height:40px;flex-basis:40px}.prof #pbadge svg{width:40px;height:40px}}
 </style></head><body>
 <div id="errb"></div><canvas id="snow"></canvas>
 <button id="sndBtn" title="Sound (M)">&#128266;</button><button id="gfxBtn" title="Graphics quality">&#9881; AUTO</button>
@@ -662,26 +662,39 @@ function botAI(b,dt){
 /* ---------- profile: name, level 1-100, rank Bronze to Grandmaster ---------- */
 const PROF=Object.assign({name:'Player',xp:0,rp:0},store.get('if_prof',{}));
 const RLIST=[],RCOL=[];[['Bronze',3,'#cd7f32'],['Silver',3,'#c3ccd6'],['Gold',4,'#ffd23f'],['Platinum',4,'#4fd1c5'],['Diamond',4,'#6ea8ff'],['Heroic',1,'#ff6b3d'],['Grandmaster',1,'#ff3b6b']].forEach(r=>{for(let i=0;i<r[1];i++){RLIST.push(r[1]>1?r[0]+' '+['I','II','III','IV'][i]:r[0]);RCOL.push(r[2]);}});
-const xpNeed=l=>60+l*10;
+const xpNeed=l=>80+l*18;
 function lvlOf(xp){let l=1,r=xp;while(l<100&&r>=xpNeed(l)){r-=xpNeed(l);l++;}return {l,r,need:l>=100?1:xpNeed(l)};}
-function rankIdx(rp){return Math.min(RLIST.length-1,Math.floor(Math.max(0,rp)/100));}
+const RDIV=120;
+function rankIdx(rp){return Math.min(RLIST.length-1,Math.floor(Math.max(0,rp)/RDIV));}
+
+/* original rank badges: a different shape for each tier, pips show the step inside the tier */
+const RTIER=[[0,3],[3,3],[6,4],[10,4],[14,4],[18,1],[19,1]],RPAL=[['#e0a064','#7a4a1c'],['#eef3f8','#7d8896'],['#ffe27a','#b8860b'],['#8cf0e4','#1e8a80'],['#a9ccff','#2d5fc4'],['#ff9a63','#a8260a'],['#ff6d96','#7a0f35']];let bgid=0;
+function rankBadge(idx,sz){let t=0;while(t<6&&idx>=RTIER[t][0]+RTIER[t][1])t++;const d=idx-RTIER[t][0],n=RTIER[t][1],pal=RPAL[t],id='rg'+(bgid++);let s='';
+ if(t<=2){s=`<path d="M32 5L55 13V32C55 46 46 55 32 60C18 55 9 46 9 32V13Z" fill="url(#${id})" stroke="${pal[1]}" stroke-width="${t+2}"/><path d="M20 28L32 20L44 28M20 37L32 29L44 37" fill="none" stroke="${pal[1]}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="${.55+t*.2}"/>`;if(t===2)s+=`<path d="M21 6L25 0L32 4L39 0L43 6Z" fill="${pal[0]}" stroke="${pal[1]}" stroke-width="1.6"/>`;}
+ else if(t===3)s=`<path d="M32 3L56 17V45L32 59L8 45V17Z" fill="url(#${id})" stroke="${pal[1]}" stroke-width="3"/><path d="M32 14L47 23V41L32 50L17 41V23Z" fill="none" stroke="${pal[1]}" stroke-width="2.5"/><circle cx="32" cy="32" r="5" fill="${pal[1]}"/>`;
+ else if(t===4)s=`<path d="M32 3L59 23L32 61L5 23Z" fill="url(#${id})" stroke="${pal[1]}" stroke-width="3" stroke-linejoin="round"/><path d="M5 23H59M20 23L32 61L44 23M32 3L20 23M32 3L44 23" fill="none" stroke="${pal[1]}" stroke-width="1.8" opacity=".7"/>`;
+ else{let pts='';for(let i=0;i<16;i++){const a=i/16*6.2832-1.5708,r=i%2?17:29;pts+=(32+Math.cos(a)*r).toFixed(1)+','+(34+Math.sin(a)*r).toFixed(1)+' ';}
+  s=`<polygon points="${pts}" fill="url(#${id})" stroke="${pal[1]}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(t===6)s+=`<path d="M14 18L20 5L27 14L32 2L37 14L44 5L50 18Z" fill="#ffd23f" stroke="#8a5a00" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="35" r="7" fill="#fff" opacity=".9"/>`;else s+=`<path d="M32 22L36 31L46 32L38 38L41 48L32 42L23 48L26 38L18 32L28 31Z" fill="${pal[1]}" opacity=".85"/>`;}
+ let pips='';if(n>1)for(let i=0;i<n;i++)pips+=`<circle cx="${32+(i-(n-1)/2)*9}" cy="62" r="2.6" fill="${i<=d?'#fff':'rgba(255,255,255,.25)'}"/>`;
+ return `<svg width="${sz}" height="${sz}" viewBox="0 -2 64 68" style="display:block;filter:drop-shadow(0 0 ${t>=5?5:2}px ${pal[0]})"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal[0]}"/><stop offset="1" stop-color="${pal[1]}"/></linearGradient></defs>${s}${pips}</svg>`;}
 function cleanName(n){n=String(n||'').replace(/[^A-Za-z0-9 _\-\u00C0-\u024F]/g,'').trim().slice(0,14);return n||'Player';}
 function saveProf(){store.set('if_prof',PROF);}
 function showProf(){const L=lvlOf(PROF.xp),ri=rankIdx(PROF.rp),inp=$('pname');if(document.activeElement!==inp)inp.value=PROF.name;
- $('pbadge').textContent=L.l;$('pxpf').style.width=(L.l>=100?100:L.r/L.need*100)+'%';
+ $('pbadge').innerHTML=rankBadge(ri,54);$('pxpf').style.width=(L.l>=100?100:L.r/L.need*100)+'%';
  $('plvl').textContent=L.l>=100?'LEVEL 100 (MAX)':`LEVEL ${L.l}  -  ${L.r}/${L.need} XP`;
- const pr=$('prank');pr.textContent=RLIST[ri]+(ri<RLIST.length-1?`  (${PROF.rp-ri*100}/100)`:'');pr.style.color=RCOL[ri];}
+ const pr=$('prank');pr.textContent=RLIST[ri]+(ri<RLIST.length-1?`  (${PROF.rp-ri*RDIV}/${RDIV})`:'');pr.style.color=RCOL[ri];}
 $('pname').oninput=()=>{PROF.name=cleanName($('pname').value);P.name=PROF.name;saveProf();};
 $('pname').onblur=()=>{$('pname').value=PROF.name;};
 $('pname').addEventListener('keydown',e=>e.stopPropagation());$('pname').addEventListener('keyup',e=>e.stopPropagation());
 P.name=PROF.name;
 function award(win){const dm=[.6,1,1.5][CFG.diff]||1;let xp,rp;
- if(CFG.mode==='tdm'){xp=20+P.k*12+P.hs*5+(win?60:0);rp=(win?30:-12)+P.k*1.5;}else{xp=SV.wave*40+P.k*10+P.hs*3;rp=SV.wave*5+P.k*.8;}
+ if(CFG.mode==='tdm'){xp=20+P.k*12+P.hs*5+(win?60:0);rp=(win?26:-12)+P.k*1.4;}else{xp=SV.wave*40+P.k*10+P.hs*3;rp=SV.wave*5+P.k*.8;}
  xp=Math.round(xp*(.6+.4*dm));rp=Math.round(rp*(rp>0?dm:1));
- const l0=lvlOf(PROF.xp).l,r0=rankIdx(PROF.rp);PROF.xp+=xp;PROF.rp=Math.max(0,Math.min(RLIST.length*100-1,PROF.rp+rp));saveProf();
+ const l0=lvlOf(PROF.xp).l,r0=rankIdx(PROF.rp);PROF.xp+=xp;PROF.rp=Math.max(0,Math.min(RLIST.length*RDIV-1,PROF.rp+rp));saveProf();
  const l1=lvlOf(PROF.xp).l,r1=rankIdx(PROF.rp);let t=`<br>+${xp} XP &nbsp; ${rp>=0?'+':''}${rp} rank points`;
  if(l1>l0)t+=`<br><b style="color:#4cd964">LEVEL UP! Level ${l1}</b>`;
- if(r1>r0)t+=`<br><b style="color:${RCOL[r1]}">RANK UP! ${RLIST[r1]}</b>`;else if(r1<r0)t+=`<br><span style="color:#ff8a80">Rank dropped to ${RLIST[r1]}</span>`;
+ if(r1>r0)t+=`<div style="display:flex;justify-content:center;margin-top:8px">${rankBadge(r1,84)}</div><b style="color:${RCOL[r1]}">RANK UP! ${RLIST[r1]}</b>`;else if(r1<r0)t+=`<br><span style="color:#ff8a80">Rank dropped to ${RLIST[r1]}</span>`;
  return t;}
 
 /* ---------- modes ---------- */
