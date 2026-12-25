@@ -100,6 +100,15 @@ details#help summary{cursor:pointer;text-align:center;color:#9fb0c1;letter-spaci
 details#help summary::-webkit-details-marker{display:none}
 @media (max-width:640px){.maps{grid-template-columns:repeat(3,1fr)}}
 @media (max-height:460px){.panel{padding:2px 10px 6px}.maps{grid-template-columns:repeat(5,1fr);margin:3px 0}.maps button{padding:6px 2px;font-size:10px}.maps button small{display:none}details#help{margin-top:4px}#xbadge{margin:2px 0!important;padding:2px 10px!important}}
+
+.prof{width:min(680px,100%);display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;margin:2px 0 8px;text-align:left}
+.prof #pbadge{flex:0 0 46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#111;background:var(--ac)}
+.prof .pm{flex:1;min-width:0}
+#pname{width:100%;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);border-radius:6px;color:#fff;font:inherit;font-weight:700;font-size:15px;padding:5px 9px;letter-spacing:.04em;-webkit-user-select:text;user-select:text;touch-action:auto}
+#pxpb{height:6px;background:rgba(255,255,255,.15);border-radius:3px;margin:6px 0 3px;overflow:hidden}#pxpf{height:100%;width:0;background:#4cd964}
+#pinfo{font-size:11px;color:#9fb0c1;letter-spacing:.06em;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#prank{font-weight:800;letter-spacing:.1em}
+@media (max-height:460px){.prof{padding:4px 10px;margin:0 0 4px}.prof #pbadge{height:34px;flex-basis:34px;font-size:14px}}
 </style></head><body>
 <div id="errb"></div><canvas id="snow"></canvas>
 <button id="sndBtn" title="Sound (M)">&#128266;</button><button id="gfxBtn" title="Graphics quality">&#9881; AUTO</button>
@@ -108,6 +117,7 @@ details#help summary::-webkit-details-marker{display:none}
   <div id="garland"></div>
   <div id="xbadge"></div>
   <h1>Iron <b>Front</b></h1><div class="sub">Tactical shooter &middot; 5 maps &middot; 4 weapons</div>
+  <div class="prof"><div id="pbadge">1</div><div class="pm"><input id="pname" maxlength="14" placeholder="Your name" autocomplete="off" spellcheck="false"><div id="pxpb"><div id="pxpf"></div></div><div id="pinfo"><span id="plvl"></span><span id="prank"></span></div></div></div>
   <div class="panel">
   <div class="lbl">Mode</div>
   <div class="row"><button class="md on" data-m="tdm">Team Deathmatch 4v4</button><button class="md" data-m="surv">Survival Waves</button></div>
@@ -648,6 +658,32 @@ function botAI(b,dt){
  if(spd>.4&&Math.hypot(b.x-ox,b.z-oz)<spd*dt*.3){b.stuckT+=dt;if(b.stuckT>.6){b.stuckT=0;b.path=null;b.strDir*=-1;b.roamT=0;}}else b.stuckT=0;
  const m=b.mdl;m.g.position.set(b.x,0,b.z);m.g.rotation.y=b.yaw;const sw=Math.sin(b.walkT)*Math.min(1,spd/3)*.8;m.legL.rotation.x=sw;m.legR.rotation.x=-sw;}
 
+
+/* ---------- profile: name, level 1-100, rank Bronze to Grandmaster ---------- */
+const PROF=Object.assign({name:'Player',xp:0,rp:0},store.get('if_prof',{}));
+const RLIST=[],RCOL=[];[['Bronze',3,'#cd7f32'],['Silver',3,'#c3ccd6'],['Gold',4,'#ffd23f'],['Platinum',4,'#4fd1c5'],['Diamond',4,'#6ea8ff'],['Heroic',1,'#ff6b3d'],['Grandmaster',1,'#ff3b6b']].forEach(r=>{for(let i=0;i<r[1];i++){RLIST.push(r[1]>1?r[0]+' '+['I','II','III','IV'][i]:r[0]);RCOL.push(r[2]);}});
+const xpNeed=l=>60+l*10;
+function lvlOf(xp){let l=1,r=xp;while(l<100&&r>=xpNeed(l)){r-=xpNeed(l);l++;}return {l,r,need:l>=100?1:xpNeed(l)};}
+function rankIdx(rp){return Math.min(RLIST.length-1,Math.floor(Math.max(0,rp)/100));}
+function cleanName(n){n=String(n||'').replace(/[^A-Za-z0-9 _\-\u00C0-\u024F]/g,'').trim().slice(0,14);return n||'Player';}
+function saveProf(){store.set('if_prof',PROF);}
+function showProf(){const L=lvlOf(PROF.xp),ri=rankIdx(PROF.rp),inp=$('pname');if(document.activeElement!==inp)inp.value=PROF.name;
+ $('pbadge').textContent=L.l;$('pxpf').style.width=(L.l>=100?100:L.r/L.need*100)+'%';
+ $('plvl').textContent=L.l>=100?'LEVEL 100 (MAX)':`LEVEL ${L.l}  -  ${L.r}/${L.need} XP`;
+ const pr=$('prank');pr.textContent=RLIST[ri]+(ri<RLIST.length-1?`  (${PROF.rp-ri*100}/100)`:'');pr.style.color=RCOL[ri];}
+$('pname').oninput=()=>{PROF.name=cleanName($('pname').value);P.name=PROF.name;saveProf();};
+$('pname').onblur=()=>{$('pname').value=PROF.name;};
+$('pname').addEventListener('keydown',e=>e.stopPropagation());$('pname').addEventListener('keyup',e=>e.stopPropagation());
+P.name=PROF.name;
+function award(win){const dm=[.6,1,1.5][CFG.diff]||1;let xp,rp;
+ if(CFG.mode==='tdm'){xp=20+P.k*12+P.hs*5+(win?60:0);rp=(win?30:-12)+P.k*1.5;}else{xp=SV.wave*40+P.k*10+P.hs*3;rp=SV.wave*5+P.k*.8;}
+ xp=Math.round(xp*(.6+.4*dm));rp=Math.round(rp*(rp>0?dm:1));
+ const l0=lvlOf(PROF.xp).l,r0=rankIdx(PROF.rp);PROF.xp+=xp;PROF.rp=Math.max(0,Math.min(RLIST.length*100-1,PROF.rp+rp));saveProf();
+ const l1=lvlOf(PROF.xp).l,r1=rankIdx(PROF.rp);let t=`<br>+${xp} XP &nbsp; ${rp>=0?'+':''}${rp} rank points`;
+ if(l1>l0)t+=`<br><b style="color:#4cd964">LEVEL UP! Level ${l1}</b>`;
+ if(r1>r0)t+=`<br><b style="color:${RCOL[r1]}">RANK UP! ${RLIST[r1]}</b>`;else if(r1<r0)t+=`<br><span style="color:#ff8a80">Rank dropped to ${RLIST[r1]}</span>`;
+ return t;}
+
 /* ---------- modes ---------- */
 let gameId=0,SC=[0,0],timeLeft=0,limit=25,SV=null,cd=0,gameTime=0,builtMap=-1,deadT=0;
 const FEEDC=['#7dbbff','#ff8a80'];
@@ -665,7 +701,7 @@ function killEnt(v,k,head,wn){v.alive=false;v.d=(v.d||0)+1;if(k)k.k=(k.k||0)+1;i
  else if(CFG.mode==='surv'&&k&&k.isPlayer){SV.kills++;SV.score+=100+(head?50:0);}}
 function resetPlayerWeapons(){WS.forEach((s,i)=>{s.mag=WEAPONS[i].mag;s.res=WEAPONS[i].res;s.cd=0;s.rel=0;});P.cur=CFG.start==null?1:CFG.start;P.swT=0;}
 function spawnPlayer(){const sp=CFG.mode==='tdm'?spawnPoint(0):W.spA[0];P.x=sp[0];P.z=sp[1];P.y=0;P.vx=P.vz=P.vy=0;P.hp=100;P.alive=true;P.yaw=yawTo(-P.x,-P.z);P.pitch=0;P.kickP=0;P.crouch=false;P.eye=1.62;resolve(P,.4);$('vig').style.opacity=0;}
-function startGame(){A();gameId++;if(builtMap!==CFG.map){buildMap(CFG.map);builtMap=CFG.map;}
+function startGame(){A();gameId++;P.name=PROF.name;if(builtMap!==CFG.map){buildMap(CFG.map);builtMap=CFG.map;}
  clearBots();P.team=0;P.k=0;P.d=0;P.shots=0;P.hits=0;P.hs=0;resetPlayerWeapons();SC=[0,0];gameTime=0;NOISE.length=0;
  for(const k of W.pick){k.on=true;k.g.visible=true;}
  if(CFG.mode==='tdm'){timeLeft=360;limit=25;spawnPlayer();const allyD=1;
@@ -692,9 +728,9 @@ function endGame(win){if(state==='end'||state==='menu')return;state='end';try{do
  const best=store.get('if_best',{sv:{wave:0,score:0},tdm:0});
  if(CFG.mode==='tdm'){t=win?'VICTORY':'DEFEAT';sub=`Final score  ${SC[0]} - ${SC[1]}`;if(win)best.tdm++;}
  else{const score=SV.score;t='YOU DIED';sub=`Reached wave ${SV.wave}`;if(SV.wave>best.sv.wave||score>best.sv.score){best.sv={wave:Math.max(SV.wave,best.sv.wave),score:Math.max(score,best.sv.score)};extra='<br><b style="color:var(--ac)">New personal best!</b>';}extra=`<br>Score <b>${score}</b>`+extra;}
- store.set('if_best',best);$('etitle').textContent=t;$('etitle').style.color=win||CFG.mode==='surv'?'var(--ac)':'#ff5a4d';if(CFG.mode==='surv')$('etitle').style.color='#ff5a4d';if(win)$('etitle').style.color='#4cd964';
+ extra+=award(win);store.set('if_best',best);$('etitle').textContent=t;$('etitle').style.color=win||CFG.mode==='surv'?'var(--ac)':'#ff5a4d';if(CFG.mode==='surv')$('etitle').style.color='#ff5a4d';if(win)$('etitle').style.color='#4cd964';
  $('esub').textContent=sub;$('estats').innerHTML=`Kills <b>${P.k}</b> &nbsp; Deaths <b>${P.d}</b> &nbsp; Headshots <b>${P.hs}</b> &nbsp; Accuracy <b>${acc}%</b>${extra}`;$('endov').style.display='flex';showBest();}
-function showBest(){const b=store.get('if_best',{sv:{wave:0,score:0},tdm:0});$('best').textContent=`Survival best: wave ${b.sv.wave}, score ${b.sv.score}   |   Deathmatch wins: ${b.tdm}`;}
+function showBest(){showProf();const b=store.get('if_best',{sv:{wave:0,score:0},tdm:0});$('best').textContent=`Survival best: wave ${b.sv.wave}, score ${b.sv.score}   |   Deathmatch wins: ${b.tdm}`;}
 
 /* ---------- HUD ---------- */
 const radC=$('rad').getContext('2d'),HU={};
