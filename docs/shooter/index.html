@@ -110,6 +110,17 @@ details#help summary::-webkit-details-marker{display:none}
 #pinfo{font-size:11px;color:#9fb0c1;letter-spacing:.06em;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #prank{font-weight:800;letter-spacing:.1em}
 @media (max-height:460px){.prof{padding:4px 10px;margin:0 0 4px}.prof #pbadge{height:40px;flex-basis:40px}.prof #pbadge svg{width:40px;height:40px}}
+
+#ping{position:absolute;left:16px;top:140px;font-size:11px;letter-spacing:.12em;color:#7be08f;text-shadow:0 1px 3px #000}
+#mmspin{width:42px;height:42px;border:4px solid rgba(255,255,255,.18);border-top-color:var(--ac);border-radius:50%;animation:spin .9s linear infinite;margin:8px 0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tm{min-width:200px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 12px;text-align:left}
+.tm h4{margin:0 0 6px;font-size:11px;letter-spacing:.22em;color:#8fa0b3}
+.pl{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px;font-weight:700}.pl small{color:#8fa0b3;font-weight:600;font-size:11px}
+.msb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:5px 0;padding:9px 12px}.msb b{color:var(--ac);min-width:22px}.msb span{margin-left:auto;font-size:11px;letter-spacing:.14em;color:#8fa0b3}
+.msb.lock{opacity:.45;cursor:not-allowed}.msb.done span{color:#4cd964}
+#mlist{width:100%}
+#mm,#brief{background:radial-gradient(ellipse at center,#18202b,#06090d)}
 </style></head><body>
 <div id="errb"></div><canvas id="snow"></canvas>
 <button id="sndBtn" title="Sound (M)">&#128266;</button><button id="gfxBtn" title="Graphics quality">&#9881; AUTO</button>
@@ -121,7 +132,9 @@ details#help summary::-webkit-details-marker{display:none}
   <div class="prof"><div id="pbadge">1</div><div class="pm"><input id="pname" maxlength="14" placeholder="Your name" autocomplete="off" spellcheck="false"><div id="pxpb"><div id="pxpf"></div></div><div id="pinfo"><span id="plvl"></span><span id="prank"></span></div></div></div>
   <div class="panel">
   <div class="lbl">Mode</div>
-  <div class="row"><button class="md on" data-m="tdm">Team Deathmatch</button><button class="md" data-m="surv">Survival Waves</button></div>
+  <div class="row"><button class="md on" data-m="tdm">Team Deathmatch</button><button class="md" data-m="surv">Survival Waves</button><button class="md" data-m="story">Story</button></div>
+  <div id="storyp" style="display:none"><div class="lbl">Operation Iron Front</div><div id="mlist"></div></div>
+  <div id="cfgp">
   <div id="szrow"><div class="lbl">Team size</div>
   <div class="row"><button class="sz" data-z="1">1 v 1</button><button class="sz" data-z="2">2 v 2</button><button class="sz" data-z="3">3 v 3</button><button class="sz on" data-z="4">4 v 4</button></div></div>
   <div class="lbl">Map</div>
@@ -131,13 +144,16 @@ details#help summary::-webkit-details-marker{display:none}
   <div class="lbl">Start with</div>
   <div class="row"><button class="st" data-s="0">Pistol</button><button class="st on" data-s="1">Rifle</button><button class="st" data-s="2">Shotgun</button><button class="st" data-s="3">Sniper</button></div>
   </div>
+  </div>
   <button class="big" id="go">DEPLOY</button>
   <div id="best"></div>
   <details id="help"><summary>How to play</summary><div style="margin-top:8px"><b>WASD</b> move &middot; <b>Mouse</b> aim &middot; <b>Left click</b> fire &middot; <b>Right click</b> aim down sights &middot; <b>Z</b> or <b>wheel</b> while aiming = zoom in more (rifle and sniper) &middot; <b>R</b> reload &middot; <b>1-4</b> or <b>wheel</b> switch weapon (4 = sniper) &middot; <b>Shift</b> sprint &middot; <b>C</b> crouch &middot; <b>Space</b> jump &middot; <b>Tab</b> scoreboard &middot; <b>M</b> mute &middot; <b>Esc</b> pause<br><b>Ranks:</b> every step needs 120 rank points. A Deathmatch win gives about +26 plus 1.4 per kill (more on Hard, less on Easy). A loss takes 10 to 20 points off (less on Hard) and some XP too, but your kills soften it. Survival gives points for each wave and kill, and loses a few if you die before wave 3.<br>Guns kick when you shoot: pull the mouse down to keep your aim, and fire in short bursts. Headshots hit hard. Low cover (sandbags, crates, benches) lets you shoot over it and hop onto it. Walk over green boxes for ammo and white boxes for health.</div></details>
 </div>
 
+<div id="brief" class="ov" style="display:none;z-index:57"><div class="sub" id="bsub"></div><h1 id="bt" style="font-size:clamp(26px,6vw,46px)"></h1><div id="btxt" style="max-width:560px;font-size:15px;line-height:1.7;color:#c9d3de;margin:10px 0"></div><div id="bobj" style="color:var(--ac);font-weight:700;letter-spacing:.06em;margin-bottom:6px"></div><div class="row"><button class="big" id="bgo">START MISSION</button><button class="big" id="bback" style="background:transparent;color:var(--ac)">BACK</button></div></div>
+<div id="mm" class="ov" style="display:none;z-index:58"><div class="sub" id="mmt">Matchmaking</div><h1 id="mmh" style="font-size:clamp(24px,5vw,40px)">Searching...</h1><div id="mmspin"></div><div id="mmlist" style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin:12px 0"></div><div id="mmi" style="color:#8fa0b3;font-size:12px;letter-spacing:.12em"></div><div class="row"><button id="mmx">Cancel</button></div></div>
 <div id="pause" class="ov" style="display:none;z-index:55"><h1>Paused</h1><div class="row"><button class="big" id="resume">RESUME</button></div><div class="row"><button id="quit">Quit to menu</button></div></div>
-<div id="endov" class="ov" style="display:none;z-index:56"><h1 id="etitle">VICTORY</h1><div class="sub" id="esub"></div><div id="estats" style="font-size:15px;line-height:1.9"></div><div class="row"><button class="big" id="again">PLAY AGAIN</button><button class="big" id="tomenu" style="background:transparent;color:var(--ac)">MENU</button></div></div>
+<div id="endov" class="ov" style="display:none;z-index:56"><h1 id="etitle">VICTORY</h1><div class="sub" id="esub"></div><div id="estats" style="font-size:15px;line-height:1.9"></div><div class="row"><button class="big" id="nextm" style="display:none">NEXT MISSION</button><button class="big" id="again">PLAY AGAIN</button><button class="big" id="tomenu" style="background:transparent;color:var(--ac)">MENU</button></div></div>
 
 <div id="hud">
   <div id="vig"></div><div id="dmg"></div><div id="scope"><i></i></div>
@@ -145,7 +161,7 @@ details#help summary::-webkit-details-marker{display:none}
   <div id="hitm"></div>
   <div id="top"><div id="score"></div><div id="timer"></div></div>
   <div id="banner"></div>
-  <canvas id="rad" width="120" height="120"></canvas>
+  <canvas id="rad" width="120" height="120"></canvas><div id="ping"></div>
   <div id="feed"></div>
   <div id="hp"><div id="hpn">100</div><div id="hpb"><div id="hpf"></div></div></div>
   <div id="wp"><div id="wn"></div><div id="am"></div><div id="wl"></div></div>
@@ -592,7 +608,7 @@ function updPickups(dt){for(const k of W.pick){k.g.rotation.y+=dt*1.6;k.g.positi
  k.on=false;k.t=25;k.g.visible=false;sfx.pick();}}
 
 /* ---------- bots ---------- */
-const BOTS=[],NAMES=['Reyes','Kovac','Ito','Marlow','Dane','Okafor','Vega','Brandt','Sato','Nolan','Hale','Ortiz','Quinn','Petrov','Cole','Mensah'];
+const BOTS=[],NAMES=['xKira_99','NovaWolf','Shadow.Fox','ZeroLag','Vortex_7','BlazeKing','IceBreaker','Ghost_Rider','Nitro','StormRaven','Pixel.Hunter','Viper','KnightFall','Rogue_X','DarkMatter','SilentOne','Falcon_Eye','Turbo','Echo_9','Ryker','Axel_77','Mystic','Zane','Lunar_Wolf'];
 const DIFF=[{react:.75,err:.075,hp:80,spd:3.3,dmg:.7,turn:4.5,head:.05,burst:[2,4],pause:[.8,1.4]},{react:.45,err:.045,hp:100,spd:3.9,dmg:1,turn:7,head:.12,burst:[3,5],pause:[.5,1]},{react:.26,err:.022,hp:120,spd:4.5,dmg:1.15,turn:10,head:.2,burst:[4,7],pause:[.3,.65]}];
 const KP={ar:{name:'AR-7',snd:'ar',dmg:9,iv:.1,pref:16,pel:1,mag:30,rel:2,rng:[30,85,.6]},sg:{name:'S12',snd:'sg',dmg:6.5,iv:1.15,pref:6,pel:8,mag:6,rel:2.4,rng:[7,24,.12],errM:2.2},sn:{name:'SR-50',snd:'sn',dmg:62,iv:2.5,pref:34,pel:1,mag:5,rel:3,rng:[999,1000,1],errM:.5},hv:{name:'LMG',snd:'ar',dmg:7,iv:.075,pref:14,pel:1,mag:60,rel:3,rng:[30,85,.6],errM:1.5}};
 let uid=0;
@@ -695,7 +711,8 @@ $('pname').oninput=()=>{PROF.name=cleanName($('pname').value);P.name=PROF.name;s
 $('pname').onblur=()=>{$('pname').value=PROF.name;};
 $('pname').addEventListener('keydown',e=>e.stopPropagation());$('pname').addEventListener('keyup',e=>e.stopPropagation());
 P.name=PROF.name;
-function award(win){const dm=[.6,1,1.5][CFG.diff]||1;let xp,rp;
+function award(win){if(MS){const xp=win?100+MS.i*30:15,l0=lvlOf(PROF.xp).l;PROF.xp+=xp;saveProf();const l1=lvlOf(PROF.xp).l;return `<br>+${xp} XP`+(l1>l0?`<br><b style="color:#4cd964">LEVEL UP! Level ${l1}</b>`:'');}
+ const dm=[.6,1,1.5][CFG.diff]||1;let xp,rp;
  if(CFG.mode==='tdm'){if(win){xp=Math.round((20+P.k*12+P.hs*5+60)*(.6+.4*dm));rp=Math.round((26+P.k*1.4)*dm);}else{xp=P.k*6+P.hs*3-40;rp=Math.round([-20,-15,-10][CFG.diff]+P.k*1.4);if(rp>-3)rp=-3;}}
  else{xp=Math.round((SV.wave*40+P.k*10+P.hs*3)*(.6+.4*dm));rp=Math.round((SV.wave*5+P.k*.8)*dm)-12;}
  const l0=lvlOf(PROF.xp).l,r0=rankIdx(PROF.rp);PROF.xp=Math.max(0,PROF.xp+xp);PROF.rp=Math.max(0,Math.min(RLIST.length*RDIV-1,PROF.rp+rp));saveProf();
@@ -703,6 +720,36 @@ function award(win){const dm=[.6,1,1.5][CFG.diff]||1;let xp,rp;
  if(l1>l0)t+=`<br><b style="color:#4cd964">LEVEL UP! Level ${l1}</b>`;else if(l1<l0)t+=`<br><span style="color:#ff8a80">Level dropped to ${l1}</span>`;
  if(r1>r0)t+=`<div style="display:flex;justify-content:center;margin-top:8px">${rankBadge(r1,84)}</div><b style="color:${RCOL[r1]}">RANK UP! ${RLIST[r1]}</b>`;else if(r1<r0)t+=`<br><span style="color:#ff8a80">Rank dropped to ${RLIST[r1]}</span>`;
  return t;}
+
+/* ---------- story mode ---------- */
+const MAPN=['Warehouse','Desert Outpost','Container Yard','Frost Village','Office Complex'];
+const MISSIONS=[
+ {t:'Boot Camp',map:4,mode:'tdm',size:1,goal:8,time:240,diff:0,obj:'Win the 1v1 duel: first to 8 kills.',txt:'Welcome to the Iron Front academy, recruit. Instructor Hale has set up a live-fire duel in the Office Complex. Show that you can aim, move and stay alive.',out:'Hale nods. "Not bad. The real work starts now."'},
+ {t:'First Contact',map:0,mode:'tdm',size:2,goal:12,time:300,diff:0,obj:'Win the 2v2: first to 12 kills.',txt:'Rebels have taken over the old Warehouse district. You and Reyes go in as a pair. Stick together and clear them out.',out:'The warehouse is ours, but the rebels were only the scouts.'},
+ {t:'Frozen Ground',map:3,mode:'surv',wave:3,diff:1,obj:'Survive until wave 3 is cleared.',txt:'A supply convoy was ambushed near Frost Village. Hold the line in the snow until the extraction team arrives. Pick up ammo between waves.',out:'Extraction is here. The convoy lives to fight another day.'},
+ {t:'Night Raid',map:2,mode:'tdm',size:3,goal:15,time:330,diff:1,obj:'Win the 3v3: first to 15 kills.',txt:'Intel says the enemy command is hiding in the Container Yard. Go in at night with two teammates and take the yard.',out:'The yard is clear. A map of their last outpost was left behind.'},
+ {t:'Desert Storm',map:1,mode:'surv',wave:5,diff:1,obj:'Survive until wave 5 is cleared.',txt:'The enemy sends everything it has at the Desert Outpost. Snipers, shotguns and heavy gunners are coming. Do not run out of ammo.',out:'The storm passes. Only one outpost is left.'},
+ {t:'Iron Front',map:1,mode:'tdm',size:4,goal:25,time:360,diff:2,obj:'Win the 4v4: first to 25 kills.',txt:'This is it. Commander Vance and his best soldiers hold the last outpost. Take your squad in and end the war.',out:'Vance falls. The war is over, and the Iron Front is yours.'}];
+const SAVE=store.get('if_story',{done:0});let MS=null,CFGB=null;
+function buildStory(){$('mlist').innerHTML=MISSIONS.map((m,i)=>`<button class="msb ${i<SAVE.done?'done':i>SAVE.done?'lock':''}" data-i="${i}"><b>${i+1}</b>${m.t}<span>${i<SAVE.done?'COMPLETE':i===SAVE.done?'PLAY':'LOCKED'}</span></button>`).join('');
+ $('mlist').querySelectorAll('.msb').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i<=SAVE.done)showBrief(i);});}
+function showBrief(i){const m=MISSIONS[i];$('bsub').textContent=`Mission ${i+1} of ${MISSIONS.length} - ${MAPN[m.map]}`;$('bt').textContent=m.t;$('btxt').textContent=m.txt;$('bobj').textContent='Objective: '+m.obj;$('brief').style.display='flex';$('bgo').onclick=()=>{$('brief').style.display='none';launchMission(i);};}
+$('bback').onclick=()=>{$('brief').style.display='none';};
+function launchMission(i){const m=MISSIONS[i];if(!MS)CFGB=Object.assign({},CFG);MS=m;m.i=i;CFG.mode=m.mode;CFG.map=m.map;CFG.diff=m.diff;CFG.size=m.size||4;CFG.start=1;A();lockPtr();startGame();}
+
+/* ---------- matchmaking screen (lobby look before a Deathmatch) ---------- */
+const ROS={a:[],e:[]};let mmT=[],pingT=0,pingV=32;
+function mmClear(){mmT.forEach(clearTimeout);mmT=[];}
+function matchmake(){const sz=CFG.size||4,tags=NAMES.slice().sort(()=>Math.random()-.5).slice(0,sz*2-1);ROS.a=tags.slice(0,sz-1);ROS.e=tags.slice(sz-1);
+ const L=lvlOf(PROF.xp).l,R=rankIdx(PROF.rp),fk=n=>({n,l:clamp(L+Math.round(rnd(-6,8)),1,100),r:clamp(R+Math.round(rnd(-2,2)),0,RLIST.length-1)});
+ const A1=[{n:PROF.name,l:L,r:R}].concat(ROS.a.map(fk)),E1=ROS.e.map(fk);
+ const col=(t,arr,c)=>`<div class="tm"><h4 style="color:${c}">${t}</h4>${arr.map(q=>`<div class="pl">${rankBadge(q.r,28)}<span>${q.n}<br><small>Lv ${q.l} &middot; ${RLIST[q.r]}</small></span></div>`).join('')}</div>`;
+ mmClear();$('mm').style.display='flex';$('mmh').textContent='Searching for match...';$('mmlist').innerHTML='';$('mmspin').style.display='block';$('mmi').textContent='Region: Europe  -  Ping '+Math.round(rnd(24,48))+' ms';
+ mmT.push(setTimeout(()=>{$('mmh').textContent='Match found';$('mmspin').style.display='none';$('mmlist').innerHTML=col('YOUR TEAM',A1,'#7dbbff')+col('ENEMY TEAM',E1,'#ff8a80');},1500));
+ mmT.push(setTimeout(()=>{$('mmi').textContent='Starting in 2...';},2400));mmT.push(setTimeout(()=>{$('mmi').textContent='Starting in 1...';},3200));
+ mmT.push(setTimeout(()=>{$('mm').style.display='none';lockPtr();startGame();},4000));}
+$('mmx').onclick=()=>{mmClear();$('mm').style.display='none';ROS.a=[];ROS.e=[];};
+
 /* ---------- modes ---------- */
 let gameId=0,SC=[0,0],timeLeft=0,limit=25,SV=null,cd=0,gameTime=0,builtMap=-1,deadT=0;
 const FEEDC=['#7dbbff','#ff8a80'];
@@ -723,12 +770,12 @@ function spawnPlayer(){const sp=CFG.mode==='tdm'?spawnPoint(0):W.spA[0];P.x=sp[0
 function startGame(){A();gameId++;P.name=PROF.name;if(builtMap!==CFG.map){buildMap(CFG.map);builtMap=CFG.map;}
  clearBots();P.team=0;P.k=0;P.d=0;P.shots=0;P.hits=0;P.hs=0;resetPlayerWeapons();SC=[0,0];gameTime=0;NOISE.length=0;
  for(const k of W.pick){k.on=true;k.g.visible=true;}
- if(CFG.mode==='tdm'){const sz=CFG.size||4;timeLeft=360;limit=[10,15,20,25][sz-1];spawnPlayer();const allyD=1;
-  for(let i=0;i<sz-1;i++){const b=makeBot(0,pick(['ar','ar','ar','sg']),allyD);const sp=W.spA[(i+1)%W.spA.length];resetBot(b,sp[0],sp[1]);}
-  for(let i=0;i<sz;i++){const b=makeBot(1,['ar','sg','ar','sn'][i],CFG.diff);const sp=W.spB[i%W.spB.length];resetBot(b,sp[0],sp[1]);}}
- else{SV={wave:0,st:'break',timer:4,queue:0,spawnT:0,score:0,kills:0};spawnPlayer();}
+ if(CFG.mode==='tdm'){const sz=CFG.size||4;timeLeft=360;limit=MS?MS.goal:[10,15,20,25][sz-1];if(MS&&MS.time)timeLeft=MS.time;spawnPlayer();const allyD=1;
+  for(let i=0;i<sz-1;i++){const b=makeBot(0,pick(['ar','ar','ar','sg']),allyD,ROS.a.shift());const sp=W.spA[(i+1)%W.spA.length];resetBot(b,sp[0],sp[1]);}
+  for(let i=0;i<sz;i++){const b=makeBot(1,['ar','sg','ar','sn'][i],CFG.diff,ROS.e.shift());const sp=W.spB[i%W.spB.length];resetBot(b,sp[0],sp[1]);}}
+ else{SV={wave:0,st:'break',timer:4,queue:0,spawnT:0,score:0,kills:0,target:MS&&MS.mode==='surv'?MS.wave:0};spawnPlayer();}
  $('menu').style.display='none';$('endov').style.display='none';$('pause').style.display='none';$('hud').style.display='block';if(TOUCH)$('tc').style.display='block';
- state='countdown';cd=3.2;banner('GET READY',1500);window.scrollTo(0,0);}
+ state='countdown';cd=3.2;banner(MS?MS.t.toUpperCase():'GET READY',1500);window.scrollTo(0,0);}
 function aliveEnemies(){let n=0;for(const b of BOTS)if(b.alive&&b.team===1)n++;return n;}
 function updMode(dt){
  if(CFG.mode==='tdm'){timeLeft-=dt;
@@ -740,14 +787,15 @@ function updMode(dt){
   else{SV.spawnT-=dt;const cap=Math.min(10,5+SV.wave);
    if(SV.queue>0&&aliveEnemies()<cap&&SV.spawnT<=0){SV.spawnT=1.1;SV.queue--;const w=SV.wave,r=Math.random();let kind='ar';if(w>=5&&r<.15)kind='hv';else if(w>=4&&r<.3)kind='sn';else if(w>=2&&r<.5)kind='sg';
     let b=BOTS.find(x=>!x.alive&&x.team===1&&x.deadT>1.5&&x.kind===kind);if(!b){b=makeBot(1,kind,Math.min(2,CFG.diff+(w>=6?1:0)));}b.kind=kind;b.D=DIFF[Math.min(2,CFG.diff+(w>=6?1:0))];const sp=farSpawn();resetBot(b,sp[0],sp[1],1+(w-1)*.05);b.mem=8;b.lx=P.x;b.lz=P.z;}
-   if(SV.queue<=0&&aliveEnemies()===0){SV.st='break';SV.timer=8;SV.score+=SV.wave*100;P.hp=Math.min(100,P.hp+40);for(let i=0;i<WEAPONS.length;i++)WS[i].res=Math.min(WEAPONS[i].res+WEAPONS[i].mag,WS[i].res+Math.ceil(WEAPONS[i].res*.5));banner('WAVE CLEARED',2000);sfx.pick();}}
+   if(SV.queue<=0&&aliveEnemies()===0){SV.st='break';SV.timer=8;SV.score+=SV.wave*100;P.hp=Math.min(100,P.hp+40);for(let i=0;i<WEAPONS.length;i++)WS[i].res=Math.min(WEAPONS[i].res+WEAPONS[i].mag,WS[i].res+Math.ceil(WEAPONS[i].res*.5));banner('WAVE CLEARED',2000);sfx.pick();if(SV.target&&SV.wave>=SV.target){const gid=gameId;setTimeout(()=>{if(gid===gameId)endGame(true);},1500);}}}
   for(let i=BOTS.length-1;i>=0;i--){const b=BOTS[i];if(!b.alive&&b.deadT>7){scene.remove(b.mdl.g);BOTS.splice(i,1);const j=ENT.indexOf(b);if(j>=0)ENT.splice(j,1);}}}}
 function endGame(win){if(state==='end'||state==='menu')return;state='end';try{document.exitPointerLock&&document.exitPointerLock();}catch(e){}
  $('hud').style.display='none';$('tc').style.display='none';$('scope').style.display='none';const acc=P.shots?Math.round(P.hits/P.shots*100):0;let t,sub,extra='';
  const best=store.get('if_best',{sv:{wave:0,score:0},tdm:0});
- if(CFG.mode==='tdm'){t=win?'VICTORY':'DEFEAT';sub=`Final score  ${SC[0]} - ${SC[1]}`;if(win)best.tdm++;}
- else{const score=SV.score;t='YOU DIED';sub=`Reached wave ${SV.wave}`;if(SV.wave>best.sv.wave||score>best.sv.score){best.sv={wave:Math.max(SV.wave,best.sv.wave),score:Math.max(score,best.sv.score)};extra='<br><b style="color:var(--ac)">New personal best!</b>';}extra=`<br>Score <b>${score}</b>`+extra;}
- extra+=award(win);store.set('if_best',best);$('etitle').textContent=t;$('etitle').style.color=win||CFG.mode==='surv'?'var(--ac)':'#ff5a4d';if(CFG.mode==='surv')$('etitle').style.color='#ff5a4d';if(win)$('etitle').style.color='#4cd964';
+ if(CFG.mode==='tdm'){t=win?(MS?'MISSION COMPLETE':'VICTORY'):(MS?'MISSION FAILED':'DEFEAT');sub=`Final score  ${SC[0]} - ${SC[1]}`;if(win)best.tdm++;}
+ else{const score=SV.score;t=win?'MISSION COMPLETE':'YOU DIED';sub=`Reached wave ${SV.wave}`;if(SV.wave>best.sv.wave||score>best.sv.score){best.sv={wave:Math.max(SV.wave,best.sv.wave),score:Math.max(score,best.sv.score)};extra='<br><b style="color:var(--ac)">New personal best!</b>';}extra=`<br>Score <b>${score}</b>`+extra;}
+ extra+=award(win);if(MS){if(win&&MS.i+1>SAVE.done){SAVE.done=MS.i+1;store.set('if_story',SAVE);buildStory();}extra=(win?'<br><i>'+MS.out+'</i>':'')+extra+(win?(MS.i+1<MISSIONS.length?'<br><b style="color:#4cd964">Next mission unlocked</b>':'<br><b style="color:#ffd23f">CAMPAIGN COMPLETE!</b>'):'<br>Try again.');}
+ $('nextm').style.display=(MS&&win&&MS.i+1<MISSIONS.length)?'inline-block':'none';store.set('if_best',best);$('etitle').textContent=t;$('etitle').style.color=win||CFG.mode==='surv'?'var(--ac)':'#ff5a4d';if(CFG.mode==='surv')$('etitle').style.color='#ff5a4d';if(win)$('etitle').style.color='#4cd964';
  $('esub').textContent=sub;$('estats').innerHTML=`Kills <b>${P.k}</b> &nbsp; Deaths <b>${P.d}</b> &nbsp; Headshots <b>${P.hs}</b> &nbsp; Accuracy <b>${acc}%</b>${extra}`;$('endov').style.display='flex';showBest();}
 function showBest(){showProf();const b=store.get('if_best',{sv:{wave:0,score:0},tdm:0});$('best').textContent=`Survival best: wave ${b.sv.wave}, score ${b.sv.score}   |   Deathmatch wins: ${b.tdm}`;}
 
@@ -765,6 +813,7 @@ function updHud(dt){const w=WEAPONS[P.cur],s=WS[P.cur];
  const ks=cr.children;if(ks.length>=4){ks[0].style.top=(-gap-9)+'px';ks[1].style.top=gap+'px';ks[2].style.left=(-gap-9)+'px';ks[3].style.left=gap+'px';}
  if(P.alive&&now-P.lastHurt>5&&P.hp<100&&state==='play'){P.hp=Math.min(100,P.hp+dt*12);}
  $('vig').style.opacity=P.alive?clamp((60-P.hp)/60,0,.85)*(P.hp<100?1:0):.9;
+ if(CFG.mode==='tdm'&&!MS){if(now>pingT){pingT=now+2.5;pingV=Math.round(rnd(26,46));}setT('ping','PING '+pingV+' ms');}else setT('ping','');
  radT-=dt;if(radT<=0){radT=.066;const c=radC;c.clearRect(0,0,120,120);c.fillStyle='rgba(255,255,255,.08)';c.beginPath();c.arc(60,60,30,0,TAU);c.fill();const f=fwdV(P.yaw,0),r=rightV(P.yaw),k=60/42;
   for(const e of ENT){if(e===P||!e.alive)continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);if(d>42)continue;const ally=e.team===P.team;if(!ally&&!(now-e.lastFired<1.4||d<9))continue;
    c.fillStyle=ally?'#4aa3ff':'#ff4a3d';c.beginPath();c.arc(60+(dx*r[0]+dz*r[2])*k,60-(dx*f[0]+dz*f[2])*k,3.4,0,TAU);c.fill();}
@@ -811,16 +860,17 @@ if(TOUCH){const tc=$('tc'),jz=$('jz'),lz=$('lz'),joy=$('joy'),knob=$('knob');let
  btn('bSw',()=>switchTo((P.cur+1)%4));btn('bCr',()=>{inp.crT=!inp.crT;});btn('bPause',()=>pauseGame());}
 
 /* ---------- menu wiring ---------- */
-function selUI(){document.querySelectorAll('.md').forEach(b=>b.classList.toggle('on',b.dataset.m===CFG.mode));document.querySelectorAll('.mp').forEach(b=>b.classList.toggle('on',+b.dataset.i===CFG.map));document.querySelectorAll('.sz').forEach(b=>b.classList.toggle('on',+b.dataset.z===(CFG.size||4)));$('szrow').style.display=CFG.mode==='tdm'?'block':'none';document.querySelectorAll('.df').forEach(b=>b.classList.toggle('on',+b.dataset.d===CFG.diff));document.querySelectorAll('.st').forEach(b=>b.classList.toggle('on',+b.dataset.s===(CFG.start==null?1:CFG.start)));}
-document.querySelectorAll('.md').forEach(b=>b.onclick=()=>{CFG.mode=b.dataset.m;store.set('if_cfg',CFG);selUI();});
+function selUI(){const u=CFG.ui||CFG.mode;document.querySelectorAll('.md').forEach(b=>b.classList.toggle('on',b.dataset.m===u));$('storyp').style.display=u==='story'?'block':'none';$('cfgp').style.display=u==='story'?'none':'block';$('go').style.display=u==='story'?'none':'';document.querySelectorAll('.mp').forEach(b=>b.classList.toggle('on',+b.dataset.i===CFG.map));document.querySelectorAll('.sz').forEach(b=>b.classList.toggle('on',+b.dataset.z===(CFG.size||4)));$('szrow').style.display=(CFG.ui||CFG.mode)==='tdm'?'block':'none';document.querySelectorAll('.df').forEach(b=>b.classList.toggle('on',+b.dataset.d===CFG.diff));document.querySelectorAll('.st').forEach(b=>b.classList.toggle('on',+b.dataset.s===(CFG.start==null?1:CFG.start)));}
+document.querySelectorAll('.md').forEach(b=>b.onclick=()=>{CFG.ui=b.dataset.m;if(CFG.ui!=='story')CFG.mode=CFG.ui;store.set('if_cfg',CFG);selUI();});
 document.querySelectorAll('.mp').forEach(b=>b.onclick=()=>{CFG.map=+b.dataset.i;store.set('if_cfg',CFG);selUI();if(state==='menu'){buildMap(CFG.map);builtMap=CFG.map;}});
 document.querySelectorAll('.sz').forEach(b=>b.onclick=()=>{CFG.size=+b.dataset.z;store.set('if_cfg',CFG);selUI();});
 document.querySelectorAll('.st').forEach(b=>b.onclick=()=>{CFG.start=+b.dataset.s;store.set('if_cfg',CFG);selUI();});
 document.querySelectorAll('.df').forEach(b=>b.onclick=()=>{CFG.diff=+b.dataset.d;store.set('if_cfg',CFG);selUI();});
-$('go').onclick=()=>{A();if(TOUCH){try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d);}catch(e){}}lockPtr();startGame();};
-$('again').onclick=()=>{A();lockPtr();startGame();};
+$('go').onclick=()=>{A();if(TOUCH){try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d);}catch(e){}}if(CFG.mode==='tdm'&&!MS){matchmake();return;}lockPtr();startGame();};
+$('again').onclick=()=>{A();if(CFG.mode==='tdm'&&!MS){matchmake();return;}lockPtr();startGame();};
+$('nextm').onclick=()=>{if(MS&&MS.i+1<MISSIONS.length)showBrief(MS.i+1);};
 $('tomenu').onclick=()=>toMenu();
-function toMenu(){gameId++;state='menu';clearBots();$('endov').style.display='none';$('pause').style.display='none';$('hud').style.display='none';$('tc').style.display='none';$('menu').style.display='flex';try{document.exitPointerLock&&document.exitPointerLock();}catch(e){}if(builtMap!==CFG.map){buildMap(CFG.map);builtMap=CFG.map;}showBest();}
+function toMenu(){if(MS){Object.assign(CFG,CFGB||{});MS=null;}mmClear();$('mm').style.display='none';$('brief').style.display='none';buildStory();selUI();gameId++;state='menu';clearBots();$('endov').style.display='none';$('pause').style.display='none';$('hud').style.display='none';$('tc').style.display='none';$('menu').style.display='flex';try{document.exitPointerLock&&document.exitPointerLock();}catch(e){}if(builtMap!==CFG.map){buildMap(CFG.map);builtMap=CFG.map;}showBest();}
 $('resume').onclick=resumeGame;$('quit').onclick=toMenu;
 
 /* ---------- main loop ---------- */
@@ -844,7 +894,7 @@ function frame(){requestAnimationFrame(frame);const ms=performance.now(),raw=las
  renderer.render(scene,camera);}
 
 window.__if={P,ENT,BOTS,W,CFG,WS,WEAPONS,startGame,endGame,hurt,get state(){return state;},set state(v){state=v;},get SC(){return SC;},get SV(){return SV;},frame,traceShot,findPath,los,buildMap,botFire,KP,DIFF,makeBot,resetBot,playerShoot,startReload,switchTo,inp,setNow(v){now=v;}};
-selUI();showBest();applyGfx();buildMap(CFG.map);builtMap=CFG.map;state='menu';frame();
+buildStory();selUI();showBest();applyGfx();buildMap(CFG.map);builtMap=CFG.map;state='menu';frame();
 })();
 
 </script>
