@@ -121,7 +121,9 @@ details#help summary::-webkit-details-marker{display:none}
   <div class="prof"><div id="pbadge">1</div><div class="pm"><input id="pname" maxlength="14" placeholder="Your name" autocomplete="off" spellcheck="false"><div id="pxpb"><div id="pxpf"></div></div><div id="pinfo"><span id="plvl"></span><span id="prank"></span></div></div></div>
   <div class="panel">
   <div class="lbl">Mode</div>
-  <div class="row"><button class="md on" data-m="tdm">Team Deathmatch 4v4</button><button class="md" data-m="surv">Survival Waves</button></div>
+  <div class="row"><button class="md on" data-m="tdm">Team Deathmatch</button><button class="md" data-m="surv">Survival Waves</button></div>
+  <div id="szrow"><div class="lbl">Team size</div>
+  <div class="row"><button class="sz" data-z="1">1 v 1</button><button class="sz" data-z="2">2 v 2</button><button class="sz" data-z="3">3 v 3</button><button class="sz on" data-z="4">4 v 4</button></div></div>
   <div class="lbl">Map</div>
   <div class="maps"><button class="mp on" data-i="0">Warehouse<small>INDOOR</small></button><button class="mp" data-i="1">Desert Outpost<small>OUTDOOR</small></button><button class="mp" data-i="2">Container Yard<small>NIGHT</small></button><button class="mp" data-i="3">Frost Village<small>SNOW</small></button><button class="mp" data-i="4">Office Complex<small>CLOSE QUARTERS</small></button></div>
   <div class="lbl">Difficulty</div>
@@ -131,7 +133,7 @@ details#help summary::-webkit-details-marker{display:none}
   </div>
   <button class="big" id="go">DEPLOY</button>
   <div id="best"></div>
-  <details id="help"><summary>How to play</summary><div style="margin-top:8px"><b>WASD</b> move &middot; <b>Mouse</b> aim &middot; <b>Left click</b> fire &middot; <b>Right click</b> aim down sights &middot; <b>Z</b> or <b>wheel</b> while aiming = zoom in more (rifle and sniper) &middot; <b>R</b> reload &middot; <b>1-4</b> or <b>wheel</b> switch weapon (4 = sniper) &middot; <b>Shift</b> sprint &middot; <b>C</b> crouch &middot; <b>Space</b> jump &middot; <b>Tab</b> scoreboard &middot; <b>M</b> mute &middot; <b>Esc</b> pause<br>Guns kick when you shoot: pull the mouse down to keep your aim, and fire in short bursts. Headshots hit hard. Low cover (sandbags, crates, benches) lets you shoot over it and hop onto it. Walk over green boxes for ammo and white boxes for health.</div></details>
+  <details id="help"><summary>How to play</summary><div style="margin-top:8px"><b>WASD</b> move &middot; <b>Mouse</b> aim &middot; <b>Left click</b> fire &middot; <b>Right click</b> aim down sights &middot; <b>Z</b> or <b>wheel</b> while aiming = zoom in more (rifle and sniper) &middot; <b>R</b> reload &middot; <b>1-4</b> or <b>wheel</b> switch weapon (4 = sniper) &middot; <b>Shift</b> sprint &middot; <b>C</b> crouch &middot; <b>Space</b> jump &middot; <b>Tab</b> scoreboard &middot; <b>M</b> mute &middot; <b>Esc</b> pause<br><b>Ranks:</b> every step needs 120 rank points. A Deathmatch win gives about +26 plus 1.4 per kill (more on Hard, less on Easy). A loss takes 10 to 20 points off (less on Hard) and some XP too, but your kills soften it. Survival gives points for each wave and kill, and loses a few if you die before wave 3.<br>Guns kick when you shoot: pull the mouse down to keep your aim, and fire in short bursts. Headshots hit hard. Low cover (sandbags, crates, benches) lets you shoot over it and hop onto it. Walk over green boxes for ammo and white boxes for health.</div></details>
 </div>
 
 <div id="pause" class="ov" style="display:none;z-index:55"><h1>Paused</h1><div class="row"><button class="big" id="resume">RESUME</button></div><div class="row"><button id="quit">Quit to menu</button></div></div>
@@ -440,7 +442,7 @@ const MAPFN=[mapWarehouse,mapDesert,mapYard,mapVillage,mapOffice];
 function buildMap(i){clearWorld();MAPFN[i]();xmasDecor();buildNav();applyGfx();}
 
 /* ---------- state, weapons, viewmodels, effects, player ---------- */
-const CFG=Object.assign({mode:'tdm',map:0,diff:1,start:1},store.get('if_cfg',{}));
+const CFG=Object.assign({mode:'tdm',map:0,diff:1,start:1,size:4},store.get('if_cfg',{}));
 let state='menu',now=0;
 const keys={},JOY={x:0,y:0,m:0};
 const ENT=[];                      // everything that can be shot (player + bots)
@@ -694,14 +696,13 @@ $('pname').onblur=()=>{$('pname').value=PROF.name;};
 $('pname').addEventListener('keydown',e=>e.stopPropagation());$('pname').addEventListener('keyup',e=>e.stopPropagation());
 P.name=PROF.name;
 function award(win){const dm=[.6,1,1.5][CFG.diff]||1;let xp,rp;
- if(CFG.mode==='tdm'){xp=20+P.k*12+P.hs*5+(win?60:0);rp=(win?26:-12)+P.k*1.4;}else{xp=SV.wave*40+P.k*10+P.hs*3;rp=SV.wave*5+P.k*.8;}
- xp=Math.round(xp*(.6+.4*dm));rp=Math.round(rp*(rp>0?dm:1));
- const l0=lvlOf(PROF.xp).l,r0=rankIdx(PROF.rp);PROF.xp+=xp;PROF.rp=Math.max(0,Math.min(RLIST.length*RDIV-1,PROF.rp+rp));saveProf();
- const l1=lvlOf(PROF.xp).l,r1=rankIdx(PROF.rp);let t=`<br>+${xp} XP &nbsp; ${rp>=0?'+':''}${rp} rank points`;
- if(l1>l0)t+=`<br><b style="color:#4cd964">LEVEL UP! Level ${l1}</b>`;
+ if(CFG.mode==='tdm'){if(win){xp=Math.round((20+P.k*12+P.hs*5+60)*(.6+.4*dm));rp=Math.round((26+P.k*1.4)*dm);}else{xp=P.k*6+P.hs*3-40;rp=Math.round([-20,-15,-10][CFG.diff]+P.k*1.4);if(rp>-3)rp=-3;}}
+ else{xp=Math.round((SV.wave*40+P.k*10+P.hs*3)*(.6+.4*dm));rp=Math.round((SV.wave*5+P.k*.8)*dm)-12;}
+ const l0=lvlOf(PROF.xp).l,r0=rankIdx(PROF.rp);PROF.xp=Math.max(0,PROF.xp+xp);PROF.rp=Math.max(0,Math.min(RLIST.length*RDIV-1,PROF.rp+rp));saveProf();
+ const l1=lvlOf(PROF.xp).l,r1=rankIdx(PROF.rp);let t=`<br>${xp>=0?'+':''}${xp} XP &nbsp; ${rp>=0?'+':''}${rp} rank points`;
+ if(l1>l0)t+=`<br><b style="color:#4cd964">LEVEL UP! Level ${l1}</b>`;else if(l1<l0)t+=`<br><span style="color:#ff8a80">Level dropped to ${l1}</span>`;
  if(r1>r0)t+=`<div style="display:flex;justify-content:center;margin-top:8px">${rankBadge(r1,84)}</div><b style="color:${RCOL[r1]}">RANK UP! ${RLIST[r1]}</b>`;else if(r1<r0)t+=`<br><span style="color:#ff8a80">Rank dropped to ${RLIST[r1]}</span>`;
  return t;}
-
 /* ---------- modes ---------- */
 let gameId=0,SC=[0,0],timeLeft=0,limit=25,SV=null,cd=0,gameTime=0,builtMap=-1,deadT=0;
 const FEEDC=['#7dbbff','#ff8a80'];
@@ -722,9 +723,9 @@ function spawnPlayer(){const sp=CFG.mode==='tdm'?spawnPoint(0):W.spA[0];P.x=sp[0
 function startGame(){A();gameId++;P.name=PROF.name;if(builtMap!==CFG.map){buildMap(CFG.map);builtMap=CFG.map;}
  clearBots();P.team=0;P.k=0;P.d=0;P.shots=0;P.hits=0;P.hs=0;resetPlayerWeapons();SC=[0,0];gameTime=0;NOISE.length=0;
  for(const k of W.pick){k.on=true;k.g.visible=true;}
- if(CFG.mode==='tdm'){timeLeft=360;limit=25;spawnPlayer();const allyD=1;
-  for(let i=0;i<3;i++){const b=makeBot(0,pick(['ar','ar','ar','sg']),allyD);const sp=W.spA[(i+1)%W.spA.length];resetBot(b,sp[0],sp[1]);}
-  for(let i=0;i<4;i++){const b=makeBot(1,['ar','ar','sg','sn'][i],CFG.diff);const sp=W.spB[i%W.spB.length];resetBot(b,sp[0],sp[1]);}}
+ if(CFG.mode==='tdm'){const sz=CFG.size||4;timeLeft=360;limit=[10,15,20,25][sz-1];spawnPlayer();const allyD=1;
+  for(let i=0;i<sz-1;i++){const b=makeBot(0,pick(['ar','ar','ar','sg']),allyD);const sp=W.spA[(i+1)%W.spA.length];resetBot(b,sp[0],sp[1]);}
+  for(let i=0;i<sz;i++){const b=makeBot(1,['ar','sg','ar','sn'][i],CFG.diff);const sp=W.spB[i%W.spB.length];resetBot(b,sp[0],sp[1]);}}
  else{SV={wave:0,st:'break',timer:4,queue:0,spawnT:0,score:0,kills:0};spawnPlayer();}
  $('menu').style.display='none';$('endov').style.display='none';$('pause').style.display='none';$('hud').style.display='block';if(TOUCH)$('tc').style.display='block';
  state='countdown';cd=3.2;banner('GET READY',1500);window.scrollTo(0,0);}
@@ -810,9 +811,10 @@ if(TOUCH){const tc=$('tc'),jz=$('jz'),lz=$('lz'),joy=$('joy'),knob=$('knob');let
  btn('bSw',()=>switchTo((P.cur+1)%4));btn('bCr',()=>{inp.crT=!inp.crT;});btn('bPause',()=>pauseGame());}
 
 /* ---------- menu wiring ---------- */
-function selUI(){document.querySelectorAll('.md').forEach(b=>b.classList.toggle('on',b.dataset.m===CFG.mode));document.querySelectorAll('.mp').forEach(b=>b.classList.toggle('on',+b.dataset.i===CFG.map));document.querySelectorAll('.df').forEach(b=>b.classList.toggle('on',+b.dataset.d===CFG.diff));document.querySelectorAll('.st').forEach(b=>b.classList.toggle('on',+b.dataset.s===(CFG.start==null?1:CFG.start)));}
+function selUI(){document.querySelectorAll('.md').forEach(b=>b.classList.toggle('on',b.dataset.m===CFG.mode));document.querySelectorAll('.mp').forEach(b=>b.classList.toggle('on',+b.dataset.i===CFG.map));document.querySelectorAll('.sz').forEach(b=>b.classList.toggle('on',+b.dataset.z===(CFG.size||4)));$('szrow').style.display=CFG.mode==='tdm'?'block':'none';document.querySelectorAll('.df').forEach(b=>b.classList.toggle('on',+b.dataset.d===CFG.diff));document.querySelectorAll('.st').forEach(b=>b.classList.toggle('on',+b.dataset.s===(CFG.start==null?1:CFG.start)));}
 document.querySelectorAll('.md').forEach(b=>b.onclick=()=>{CFG.mode=b.dataset.m;store.set('if_cfg',CFG);selUI();});
 document.querySelectorAll('.mp').forEach(b=>b.onclick=()=>{CFG.map=+b.dataset.i;store.set('if_cfg',CFG);selUI();if(state==='menu'){buildMap(CFG.map);builtMap=CFG.map;}});
+document.querySelectorAll('.sz').forEach(b=>b.onclick=()=>{CFG.size=+b.dataset.z;store.set('if_cfg',CFG);selUI();});
 document.querySelectorAll('.st').forEach(b=>b.onclick=()=>{CFG.start=+b.dataset.s;store.set('if_cfg',CFG);selUI();});
 document.querySelectorAll('.df').forEach(b=>b.onclick=()=>{CFG.diff=+b.dataset.d;store.set('if_cfg',CFG);selUI();});
 $('go').onclick=()=>{A();if(TOUCH){try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d);}catch(e){}}lockPtr();startGame();};
